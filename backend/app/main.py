@@ -1708,16 +1708,29 @@ def parse_fields(text: str, filename: str):
 
     seller = ""
     lower_text = (text + " " + filename).lower()
-    for candidate in KNOWN_SELLERS:
+    # The seller is the company named EARLIEST in the bill — the
+    # letterhead at the top — not the first name from this list that
+    # appears anywhere. List order used to win, so a brand mentioned
+    # in the footer (payment options like "Apple Pay" on a fashion
+    # store's bill) hijacked the seller: a Littlebox bill was saved
+    # as an Apple bill. Earliest position wins; ties go to the
+    # longer name, then list order.
+    best = None
+    for idx, candidate in enumerate(KNOWN_SELLERS):
         # Short names ("ola", "uber") need word boundaries — as plain
         # substrings they also hide inside words like "chocolate".
         if len(candidate) <= 4:
-            found = re.search(rf"\b{re.escape(candidate)}\b", lower_text)
+            match = re.search(rf"\b{re.escape(candidate)}\b", lower_text)
+            position = match.start() if match else -1
         else:
-            found = candidate in lower_text
-        if found:
-            seller = candidate.title()
-            break
+            position = lower_text.find(candidate)
+        if position < 0:
+            continue
+        rank = (position, -len(candidate), idx)
+        if best is None or rank < best[0]:
+            best = (rank, candidate)
+    if best:
+        seller = best[1].title()
 
     references = parse_reference_numbers(text)
     if not references["invoice_no"]:
