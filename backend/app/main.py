@@ -1112,7 +1112,7 @@ KNOWN_SELLERS = (
     "amazon india", "amazon", "flipkart", "croma", "reliance digital",
     "vijay sales", "ikea", "myntra", "blinkit", "ajio", "nykaa",
     "samsung", "apple", "decathlon", "bigbasket", "zepto", "swiggy", "zomato",
-    "rapido", "ola", "uber", "eatsure",
+    "rapido", "ola", "uber", "eatsure", "littlebox",
 )
 
 
@@ -1159,6 +1159,7 @@ COMPANY_INFO = {
     "ikea": ("ikea.com", "Furniture and home goods"),
     "nykaa": ("nykaa.com", "Beauty and personal care shopping"),
     "zepto": ("zeptonow.com", "Quick grocery delivery"),
+    "littlebox": ("littleboxindia.com", "Women's fashion — clothing and footwear"),
 }
 
 
@@ -1201,22 +1202,48 @@ def _company_info_for_seller(seller) -> tuple:
     return "", ""
 
 
+def _name_matches_key(name, key):
+    """Tolerant seller-name match: word boundaries for very short
+    keys (ola/mi), substring otherwise."""
+    lowered_key = str(key or "").lower()
+    if not lowered_key or not name:
+        return False
+    if len(lowered_key) <= 4:
+        return bool(re.search(rf"\b{re.escape(lowered_key)}\b", name))
+    return lowered_key in name
+
+
+def _seller_for_domain(domain):
+    """The COMPANY_INFO key that owns a website domain, if any."""
+    for key, (known_domain, _about) in COMPANY_INFO.items():
+        if known_domain == domain:
+            return key
+    return ""
+
+
 def enrich_company(seller, ai_fields=None) -> dict:
     """Company logo/domain/about for a bill.
 
-    Prefers the AI reader's seller_domain/company_about when present,
-    then the COMPANY_INFO match for the seller, else empty strings
-    (never guess a domain for an unknown seller)."""
+    The curated COMPANY_INFO match for the seller wins over the AI
+    reader's guess. With no known match, the AI's values are used
+    UNLESS its domain belongs to a different known company — the
+    AI reader once labelled a Littlebox fashion bill as Apple,
+    apple.com logo and all. Unknown sellers keep empty fields
+    (never guessed)."""
     ai_fields = ai_fields or {}
     domain = _clean_domain(ai_fields.get("seller_domain") or "")
     about = ""
     ai_about = ai_fields.get("company_about")
     if isinstance(ai_about, str) and ai_about.strip():
         about = ai_about.strip()[:140]
-    if not domain or not about:
-        known_domain, known_about = _company_info_for_seller(seller)
-        domain = domain or known_domain
-        about = about or known_about
+    known_domain, known_about = _company_info_for_seller(seller)
+    if known_domain:
+        domain, about = known_domain, known_about
+    elif domain:
+        owner_key = _seller_for_domain(domain)
+        name = re.sub(r"\s+", " ", str(seller or "").strip().lower())
+        if owner_key and not _name_matches_key(name, owner_key):
+            domain, about = "", ""
     logo_url = (
         f"https://www.google.com/s2/favicons?domain={domain}&sz=128"
         if domain else ""
@@ -1273,6 +1300,7 @@ SELLER_CATEGORY = {
     "boat": "Electronics",
     "ajio": "Fashion",
     "myntra": "Fashion",
+    "littlebox": "Fashion",
     "decathlon": "Fashion",
     "ikea": "Furniture",
     "nykaa": "Personal care",
@@ -2402,6 +2430,36 @@ def row_to_dict(row):
     result.setdefault("invoice_no", "")
 
     result.setdefault("order_no", "")
+
+    # Company repair: when the seller is a KNOWN company but the
+
+    # stored domain names a different company (an AI reader once
+
+    # labelled a Littlebox fashion bill as Apple), the known
+
+    # company's identity replaces it at read time.
+
+    try:
+
+        _known_domain, _known_about = _company_info_for_seller(
+
+            result.get("seller") or "")
+
+        if _known_domain and (result.get("company_domain") or "") != _known_domain:
+
+            result["company_domain"] = _known_domain
+
+            result["company_about"] = _known_about
+
+            result["logo_url"] = (
+
+                "https://www.google.com/s2/favicons?domain="
+
+                + _known_domain + "&sz=128")
+
+    except Exception:
+
+        pass
 
     # Company identification backfill: bills saved before logos were
     # captured (or whose seller the map/AI could only name) still get
