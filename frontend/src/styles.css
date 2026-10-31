@@ -836,6 +836,8 @@ button.upload-card:hover{background:#faf9ff}
 .agent-bills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .agent-bill-chip{background:#fff;border:1.5px solid #ddd2fb;color:#5948d6;font-size:12.5px;font-weight:700;border-radius:999px;padding:7px 12px;cursor:pointer}
 .agent-bill-chip:hover{border-color:#a78bfa}
+.agent-more-btn{margin-top:10px;background:#ede9fe;border:1.5px solid #a78bfa;color:#5948d6;font-size:12.5px;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer}
+.agent-more-btn:hover{background:#e2d9fd}
 .app-shell.dark .review-banner{background:#3a2f10;border-color:#8a6d1f}
 .app-shell.dark .review-banner b{color:#fcd34d}
 .app-shell.dark .review-banner span{color:#d6c58a}
@@ -845,6 +847,7 @@ button.upload-card:hover{background:#faf9ff}
 .app-shell.dark .agent-form input{background:#1b1440;border-color:#4c3bcf;color:#efeaff}
 .app-shell.dark .agent-answer{background:#1b1440;border-color:#4c3bcf;color:#e6e1ff}
 .app-shell.dark .agent-bill-chip{background:#1b1440;border-color:#4c3bcf;color:#c9c0ff}
+.app-shell.dark .agent-more-btn{background:#2a2066;border-color:#6d5df6;color:#d9d2ff}
 
 /* Dark polish v2: sidebar, nav, legend, auth form, misc surfaces */
 .app-shell.dark{color-scheme:dark}

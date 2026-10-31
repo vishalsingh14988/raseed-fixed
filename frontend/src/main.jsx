@@ -172,6 +172,7 @@ function App() {
   const [agentQ, setAgentQ] = useState("");
   const [agentAnswer, setAgentAnswer] = useState("");
   const [agentBills, setAgentBills] = useState([]);
+  const [agentShowAll, setAgentShowAll] = useState(false);
   const [agentBusy, setAgentBusy] = useState(false);
   const [agentHistory, setAgentHistory] = useState([]);
   const [notice, setNotice] = useState("");
@@ -451,7 +452,7 @@ function App() {
     if (e) e.preventDefault();
     const message = agentQ.trim();
     if (!message || agentBusy) return;
-    setAgentBusy(true); setAgentAnswer(""); setAgentBills([]);
+    setAgentBusy(true); setAgentAnswer(""); setAgentBills([]); setAgentShowAll(false);
     try {
       const res = await apiFetch("/api/agent/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, history: agentHistory }) });
       const data = await res.json();
@@ -678,11 +679,12 @@ function App() {
               <div className="agent-card">
                 <div className="agent-head"><Sparkles size={17} /><b>Ask Raseed</b><span>Your bill agent — it searches, totals and checks your vault for you.</span></div>
                 <form className="agent-form" onSubmit={askAgent}>
-                  <input value={agentQ} onChange={e => { setAgentQ(e.target.value); if (agentAnswer || agentBills.length) { setAgentAnswer(""); setAgentBills([]); } }} placeholder="Try: How much did I spend on food? · Which bills need review? · Check all my bills" />
+                  <input value={agentQ} onChange={e => { setAgentQ(e.target.value); if (agentAnswer || agentBills.length) { setAgentAnswer(""); setAgentBills([]); setAgentShowAll(false); } }} placeholder="Try: How much did I spend on food? · Which bills need review? · Check all my bills" />
                   <button className="primary-button" type="submit" disabled={agentBusy}>{agentBusy ? "Thinking\u2026" : "Ask"}</button>
                 </form>
                 {agentAnswer && <div className="agent-answer">{agentAnswer}</div>}
-                {agentBills.length > 0 && <div className="agent-bills">{agentBills.map(b => <button key={b.id} className="agent-bill-chip" onClick={() => setSelectedBill(b)}>{b.product || b.seller || "Bill"}{b.amount ? ` \u00b7 ${money(b.amount)}` : ""}{b.needs_review ? " \u00b7 Needs review" : ""}</button>)}</div>}
+                {agentBills.length > 0 && <div className="agent-bills">{(agentShowAll ? agentBills : agentBills.slice(0, 10)).map(b => <button key={b.id} className="agent-bill-chip" onClick={() => setSelectedBill(b)}>{b.product || b.seller || "Bill"}{b.amount ? ` \u00b7 ${money(b.amount)}` : ""}{b.needs_review ? " \u00b7 Needs review" : ""}</button>)}</div>}
+                {agentBills.length > 10 && <button type="button" className="agent-more-btn" onClick={() => setAgentShowAll(v => !v)}>{agentShowAll ? "Show less" : `Show all ${agentBills.length} bills`}</button>}
               </div>
             )}
             <div className="list-toolbar">
