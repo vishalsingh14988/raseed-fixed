@@ -182,6 +182,10 @@ app.add_middleware(
 
 )
 
+from .gmail_import import router as gmail_router
+
+app.include_router(gmail_router)
+
 # --------------------------------------------------
 
 # DATABASE
