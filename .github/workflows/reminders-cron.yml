@@ -1,0 +1,37 @@
+name: Daily warranty reminders
+
+# POSTs the backend's reminder-generation endpoint once a day for
+# all owners (thresholds 30 / 7 / 1 / 0 days before warranty end).
+# The app deliberately has no in-process scheduler; this workflow
+# is the daily trigger. Generation is idempotent, and the app also
+# generates lazily when an owner opens their reminders, so a
+# missed run is not fatal.
+#
+# Setup (both values must match):
+#   - Render backend env:  REMINDERS_CRON_SECRET=<long random value>
+#   - GitHub repo secret:  REMINDERS_CRON_SECRET=<same value>
+#     (Settings -> Secrets and variables -> Actions)
+# Until the GitHub secret exists, the job just prints a warning
+# and succeeds - it does not fail every day.
+
+on:
+  schedule:
+    # 03:30 UTC = 09:00 IST.
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  run-reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger reminder generation
+        env:
+          REMINDERS_CRON_SECRET: ${{ secrets.REMINDERS_CRON_SECRET }}
+        run: |
+          if [ -z "$REMINDERS_CRON_SECRET" ]; then
+            echo "::warning::REMINDERS_CRON_SECRET is not set as a GitHub Actions secret; skipping the reminder run. See README (Warranty reminders) for setup."
+            exit 0
+          fi
+          curl -fsS -X POST \
+            "https://raseed-fixed.onrender.com/api/reminders/run" \
+            -H "X-Cron-Secret: $REMINDERS_CRON_SECRET"

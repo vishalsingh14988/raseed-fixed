@@ -77,8 +77,27 @@ Open the local URL Vite prints (usually http://localhost:5173).
 
 ## What is stored where?
 - Original file: Cloudinary (`billproof/bills/...`)
-- Bill metadata and Cloudinary URL: local SQLite (`backend/billproof.db`)
+- Bill metadata and Cloudinary URL: local SQLite (`backend/billproof.db`) by default, or Postgres when `DATABASE_URL` is set (see *Postgres (optional)* below)
 - In production, use PostgreSQL instead of SQLite and set Cloudinary access/security policies intentionally.
+
+## Postgres (optional)
+
+The backend runs on SQLite by default and keeps doing so until `DATABASE_URL` is set — merging Postgres support changes nothing on its own. When `DATABASE_URL` (a `postgres://` or `postgresql://` URL, e.g. from [Neon](https://neon.tech)) is present in the backend environment, the app uses Postgres instead, through a thin compatibility layer in `backend/app/main.py` (psycopg v3). In Postgres mode the SQLite file and its Cloudinary vault backup/restore are bypassed — the database is the vault.
+
+To switch a deployment over:
+
+1. Create a Postgres database (Neon's free tier is fine) and copy its connection string.
+2. Copy the existing data across, from a machine that can reach both databases (the SQLite file is restored from the Cloudinary vault backup on backend start, or use a local copy):
+
+   ```bash
+   pip install "psycopg[binary]"
+   DATABASE_URL=postgresql://... SQLITE_PATH=backend/billproof.db \
+       python backend/scripts/migrate_sqlite_to_postgres.py
+   ```
+
+   The script creates the schema, copies every table (`users`, `gmail_connections`, `learned_rules`, `bills`, `warranty_reminders`) preserving ids, resets the id sequences, and prints source/target counts. It refuses to copy into non-empty target tables; `--force` truncates them first.
+3. Set `DATABASE_URL` on the backend service (Render → `raseed-fixed` → Environment) and redeploy/restart it.
+4. Verify: sign in, check the bill list and counts match the old vault, add one bill, and open the Reminders view. To roll back, unset `DATABASE_URL` and restart — the SQLite vault is untouched (but changes made while on Postgres will not be in it).
 
 ## Automatic Gmail import
 
@@ -105,7 +124,7 @@ How they work:
 
 1. For every bill with a warranty end date (lifetime warranties excluded), a reminder becomes due 30, 7, 1 and 0 days before that date. A `UNIQUE(bill_id, threshold_days)` constraint makes generation idempotent — running it again never creates duplicates.
 2. Generation runs lazily whenever a signed-in owner calls `GET /api/reminders` (which returns their undismissed reminders with product, seller, warranty end date and days left), and for all owners at once via `POST /api/reminders/run`.
-3. There is deliberately **no in-process timer/scheduler**. A managed/external scheduler — e.g. a Render Cron Job — should call `POST /api/reminders/run` once a day. If `REMINDERS_CRON_SECRET` is set (see `backend/.env.example`), the call must send it in the `X-Cron-Secret` header; if it is unset, only a signed-in owner can trigger a run.
+3. There is deliberately **no in-process timer/scheduler**. A managed/external scheduler should call `POST /api/reminders/run` once a day. This repo ships one: `.github/workflows/reminders-cron.yml` runs daily at 03:30 UTC (09:00 IST) and can also be started manually (Actions → Daily warranty reminders → Run workflow). Setup: set `REMINDERS_CRON_SECRET` to the same long random value in **both** places — the Render backend environment and the GitHub repo's Actions secrets (Settings → Secrets and variables → Actions). The workflow sends it in the `X-Cron-Secret` header; while the GitHub secret is missing, the workflow prints a warning and succeeds without calling the endpoint. If `REMINDERS_CRON_SECRET` is unset on the backend, only a signed-in owner can trigger a run. (A Render Cron Job calling the same endpoint works too.)
 4. In the app, the Reminders view lists the persisted reminders with a **Dismiss** button per reminder (`POST /api/reminders/{id}/dismiss`), and the bell badge reflects the undismissed due count.
 5. Email and push notifications are **not** included yet — no mail-sending credentials are configured. Adding a delivery channel is a future step.
 

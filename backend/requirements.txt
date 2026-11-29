@@ -19,3 +19,6 @@ PyMuPDF>=1.24
 # Docker backend (see render.yaml / backend/Dockerfile).
 # To enable the fallback anyway, add: rapidocr-onnxruntime>=1.3.24
 
+# Postgres driver - only used when DATABASE_URL is set (see app/main.py);
+# SQLite remains the default and needs nothing extra.
+psycopg[binary]>=3.2
