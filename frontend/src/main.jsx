@@ -75,7 +75,26 @@ function money(value) {
 }
 function Status({ status }) {
   const cls = status === "Active" ? "active" : status === "Expiring Soon" ? "soon" : status === "Expired" ? "expired" : "none";
-  return <span className={`status ${cls}`}>{status || "No Warranty"}</span>;
+  return <span className={`status ${cls}`}>{cls === "active" && <span className="status-dot" />}{status || "No Warranty"}</span>;
+}
+
+// Warranty countdown bar (Stitch design): fill colour follows the
+// lifecycle status — emerald while safe, amber under 30 days, red once
+// expired. The percentage is the share of the warranty period still
+// left, computed from purchase date → warranty end when both are
+// known; otherwise days left measured against a 30-day window.
+function WarrantyBar({ bill }) {
+  if (!bill || bill.warranty_lifetime || !bill.warranty_end) return null;
+  const left = daysLeft(bill.warranty_end);
+  if (left === null) return null;
+  const end = new Date(`${bill.warranty_end}T00:00:00`);
+  const start = bill.purchase_date ? new Date(`${bill.purchase_date}T00:00:00`) : null;
+  let pct;
+  if (start && !Number.isNaN(start.getTime()) && end > start) pct = (left / ((end - start) / 86400000)) * 100;
+  else pct = (left / 30) * 100;
+  pct = Math.max(0, Math.min(100, Math.round(pct)));
+  const cls = left < 0 || bill.warranty_status === "Expired" ? "expired" : bill.warranty_status === "Expiring Soon" || left <= 30 ? "soon" : "active";
+  return <span className={`warranty-bar ${cls}`} role="img" aria-label={left < 0 ? "Warranty expired" : `${left} days of warranty left`}><span style={{ width: `${pct}%` }} /></span>;
 }
 
 const GMAIL_LOGO = "/gmail-logo.png"; // bundled official Gmail icon — always loads, even on slow networks
@@ -675,7 +694,7 @@ function App() {
                     <button className="wrow" key={bill.id} onClick={() => setSelectedBill(bill)}>
                       <BillLogo bill={bill} hideBadge />
                       <span className="bill-main"><b>{bill.product || bill.seller || "Bill"}</b><small>{bill.warranty_lifetime ? "Lifetime warranty" : left !== null && left < 0 ? `Expired on ${formatDate(bill.warranty_end)}` : `Expires on ${formatDate(bill.warranty_end)}`}</small></span>
-                      <span className={`days-pill ${bill.warranty_lifetime ? "green" : left !== null && left < 0 ? "pink" : left !== null && left <= 30 ? "pink" : "green"}`}>{bill.warranty_lifetime ? "Lifetime" : left === null ? "—" : left < 0 ? "Expired" : `${left} days left`}</span>
+                      <span className={`days-pill ${bill.warranty_lifetime ? "green" : left !== null && left < 0 ? "pink" : left !== null && left <= 30 ? "amber" : "green"}`}>{bill.warranty_lifetime ? "Lifetime" : left === null ? "—" : left < 0 ? "Expired" : `${left} days left`}</span>
                     </button>); })}
               </section>
               <section className="panel rail-card">
@@ -751,7 +770,7 @@ function App() {
                   <BillLogo bill={bill} />
                   <span className="bill-main"><b>{bill.product || bill.original_filename || "Untitled bill"}{bill.needs_review ? <span className="review-chip">Needs review</span> : null}</b><small>{bill.seller || bill.category || "Purchase"}{info.about ? ` · ${info.about}` : ""} · {formatDate(bill.purchase_date)}</small></span>
                   <span className="bill-meta"><small>AMOUNT</small><b>{money(bill.amount)}</b></span>
-                  <span className="bill-meta warranty-info"><small>WARRANTY ENDS</small><b>{bill.warranty_lifetime ? "Never (lifetime)" : formatDate(bill.warranty_end)}</b></span>
+                  <span className="bill-meta warranty-info"><small>WARRANTY ENDS</small><b>{bill.warranty_lifetime ? "Never (lifetime)" : formatDate(bill.warranty_end)}</b><WarrantyBar bill={bill} /></span>
                   <Status status={bill.warranty_status} />
                   <span className="row-arrow"><ChevronDown size={17} /></span>
                 </button>; })}
@@ -912,6 +931,7 @@ function BillModal({ bill, onClose, onDelete, onSave }) {
   return <div className="modal-backdrop" onMouseDown={e => e.target === e.currentTarget && onClose()}><div className="modal detail-modal">
     <div className="modal-head"><div><div className="eyebrow">YOUR SAVED RECEIPT</div><h2>{editing ? "Edit bill details" : bill.product || "Bill details"}</h2><p>{bill.seller || bill.original_filename || "Purchase record"}</p></div><button className="icon-button" onClick={onClose}><X size={20} /></button></div>
     <div className="detail-status"><Status status={bill.warranty_status} /><span>Added {formatDate((bill.created_at || "").slice(0,10))}</span></div>
+    <WarrantyBar bill={bill} />
     {bill.needs_review ? <div className="review-banner"><div><b>Needs review</b><span>{bill.review_reason || "The agent could not fully verify this bill \u2014 please check it once."}</span></div><button className="secondary-button" disabled={saving} onClick={async () => { setSaving(true); setError(""); try { await onSave(bill, { needs_review: 0 }); } catch (e) { setError(e.message); } finally { setSaving(false); } }}>Mark as correct</button></div> : null}
     {!editing && (() => { const info = companyInfo(bill); return <div className="company-strip"><BillLogo bill={bill} /><div><b>{bill.seller || "Unknown company"}</b><span>{info.about || "Company not identified — showing the default bill logo"}</span></div><span className="source-chip">{info.source === "gmail" ? "From Gmail" : "Scanned bill"}</span></div>; })()}
     {editing ? <div className="form-grid">
