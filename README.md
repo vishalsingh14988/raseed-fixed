@@ -22,7 +22,7 @@ A minimal, document-first Raseed prototype with a dashboard inspired by the supp
 
 ## Important product limitations (read this)
 - **Cloudinary is genuinely used** for bill file uploads. The backend uploads each file to your Cloudinary account and saves the returned secure URL.
-- **Gmail auto-import is not enabled by default.** It needs Google OAuth credentials and a consent flow. This starter keeps upload as the working path; Gmail API integration is the next step described below.
+- **Gmail auto-import is implemented.** With Google OAuth credentials configured (see "Automatic Gmail import" below), you connect Gmail from inside the app and invoice emails are imported into the vault. Upload/scan stays available as well.
 - **A website cannot silently read SMS from a phone.** SMS import requires an Android app with explicit SMS permission (and Google Play has strict SMS-permission policies). Do not pretend a browser app can do this.
 - The included OCR extraction is a prototype, not production-grade warranty understanding. Always let users review/edit extracted details.
 
@@ -80,16 +80,22 @@ Open the local URL Vite prints (usually http://localhost:5173).
 - Bill metadata and Cloudinary URL: local SQLite (`backend/billproof.db`)
 - In production, use PostgreSQL instead of SQLite and set Cloudinary access/security policies intentionally.
 
-## Automatic Gmail import (next implementation step)
+## Automatic Gmail import
+
+Gmail import is implemented in the backend (`backend/app/main.py`, with the disconnect endpoint in `backend/app/gmail_import.py`) and in the dashboard UI.
+
+How it works:
+
 1. Create a Google Cloud project and enable the Gmail API.
 2. Configure the OAuth consent screen and create a **Web application** OAuth client.
-3. Add `http://localhost:8000/auth/google/callback` as an authorized redirect URI.
-4. Store `credentials.json` securely on the backend; never put client secrets in frontend code.
-5. Request the narrowest practical scope and explain the access clearly to users.
-6. Query recent messages with invoice-like subjects/senders, download candidate PDF attachments, run the same bill processing pipeline, and deduplicate by Gmail message ID + attachment ID.
-7. Provide a visible Connect Gmail / Disconnect Gmail control and let users delete imported data.
+3. Add `http://localhost:8000/api/auth/google/callback` as an authorized redirect URI (for a deployed backend, use its `/api/auth/google/callback` URL instead).
+4. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REDIRECT_URI` in `backend/.env` (see `backend/.env.example`). Never put the client secret in frontend code. If these variables are unset, the Gmail endpoints return a clear "not configured" error, just like a missing Cloudinary configuration.
+5. In the app, choose **Connect Gmail** (top bar, or Settings -> Gmail import). Plain sign-in asks only for identity scopes; Gmail access (`gmail.readonly` — the narrowest practical scope) is requested as a separate, optional consent with `access_type=offline`, so Google issues a refresh token. Tokens are stored server-side only, in the `gmail_connections` SQLite table, and are never exposed to the frontend.
+6. **Import bills / Sync Gmail** runs a scan: it searches for invoice-like mail (messages with PDF/image attachments matching invoice/receipt/order keywords and known sender patterns, plus order-confirmation emails without attachments), downloads the attachments, and runs each one through the same bill-processing pipeline as a manual upload — Cloudinary storage, text extraction, field parsing, database insert. Progress and counts (checked / imported / skipped) are shown live in the app.
+7. Duplicates are prevented with a per-account source key — `gmail:<message id>:<attachment id>` (`gmail:<message id>:body` for attachment-less emails) — stored on each bill, with a unique index on `(owner_email, source_key)`. Re-running a scan skips anything already imported.
+8. **Disconnect** (Settings -> Gmail import) deletes the stored tokens and revokes the grant at Google; bills already imported stay in the vault.
 
-Gmail OAuth is intentionally not faked in this starter. A real integration needs credentials, consent, token storage, refresh-token handling, and deletion/disconnect behavior.
+While the OAuth app is unverified, Google limits the Gmail scope to accounts listed as test users in the Google Cloud console — add your account there during development.
 
 ## Automatic SMS import (Android only)
 Implement as a separate Android app/module (Kotlin/Flutter/React Native) with explicit permission and a clear opt-in. Filter locally first and only send likely bill/transaction messages to the backend. The web dashboard can display the resulting records, but it cannot read SMS itself.
@@ -97,7 +103,7 @@ Implement as a separate Android app/module (Kotlin/Flutter/React Native) with ex
 ## Before a real launch
 - Add authentication and per-user data isolation.
 - Use PostgreSQL and migrations.
-- Add Gmail OAuth, secure token storage, and source disconnection.
+- Encrypt Gmail OAuth tokens at rest, and complete Google OAuth verification for the Gmail scope before a public launch.
 - Add user review/edit screens for extracted fields.
 - Add deduplication, audit logs, retention/deletion controls, and tests.
 - Configure Cloudinary folders, upload limits, allowed formats, and access policy.
