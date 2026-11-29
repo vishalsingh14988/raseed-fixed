@@ -62,7 +62,16 @@ async function apiFetch(path, options = {}) {
   const headers = { ...(options.headers || {}) };
   const token = storedToken();
   if (token) headers["Authorization"] = `Bearer ${token}`;
-  return fetch(`${API}${path}`, { ...options, headers, credentials: "include" });
+  const res = await fetch(`${API}${path}`, { ...options, headers, credentials: "include" });
+  // A 401 outside the auth and Gmail endpoints means the sign-in
+  // itself has expired mid-session (Gmail's own 401s are about the
+  // Gmail connection, and /api/auth/me is the session check itself).
+  // Tell the app, so it can return to the login page instead of
+  // leaving a broken, empty dashboard on screen.
+  if (res.status === 401 && !path.startsWith("/api/gmail") && path !== "/api/auth/me" && path !== "/api/auth/logout") {
+    try { window.dispatchEvent(new Event("raseed-session-expired")); } catch { /* ignore */ }
+  }
+  return res;
 }
 function formatDate(value) {
   if (!value) return "—";
@@ -177,6 +186,69 @@ const CAT_COLORS = {
   "Fashion": ["#e0f2fe", "#2563eb"], "Home & Kitchen": ["#fef3c7", "#b45309"], "Appliances": ["#dcfce7", "#15803d"],
   "Furniture": ["#ffedd5", "#c2410c"], "Personal care": ["#fce7f3", "#be185d"], "Education": ["#e0e7ff", "#4338ca"], "Health": ["#ccfbf1", "#0f766e"], "Entertainment": ["#fae8ff", "#a21caf"], "Bills & Utilities": ["#fef9c3", "#a16207"], "Other": ["#f1eefc", "#6d4aff"],
 };
+
+// Google "G" mark for the sign-in button — Google is Raseed's one
+// sign-in method, so the login page carries its brand button.
+function GoogleIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z" />
+      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z" />
+    </svg>
+  );
+}
+
+// Branded splash shown only while the sign-in check is in flight —
+// never the dashboard shell, so a signed-out visitor never sees the
+// app itself before the login page.
+function SplashScreen({ dark }) {
+  return (
+    <div className={`splash ${dark ? "dark" : ""}`}>
+      <span className="brand-mark splash-mark"><ClipboardList size={30} strokeWidth={2.1} /></span>
+      <span className="splash-name">रसीद</span>
+      <span className="splash-caption">YOUR PERSONAL BILL VAULT</span>
+      <span className="splash-spinner" aria-hidden="true" />
+    </div>
+  );
+}
+
+// The standalone login page — the only screen a signed-out visitor
+// gets. Sign-in is Google, the backend's one auth method: for a
+// first-time visitor the same button creates the account, and the
+// quick profile questions then run inside the app as before.
+function LoginPage({ authError, dark }) {
+  return (
+    <div className={`login-page ${dark ? "dark" : ""}`}>
+      <section className="login-brand-panel">
+        <div className="brand">
+          <span className="brand-mark"><ClipboardList size={25} strokeWidth={2.1} /></span>
+          <span className="brand-name">रसीद</span>
+        </div>
+        <div className="brand-caption">YOUR PERSONAL BILL VAULT</div>
+        <h1>Your personal bill vault</h1>
+        <p className="login-tagline">All your bills, warranties and purchases — safely kept in one smart place.</p>
+        <ul className="login-features">
+          <li><span className="login-feature-icon"><FileText size={19} /></span><span><b>Bill storage</b><small>Every receipt saved, searchable and always at hand.</small></span></li>
+          <li><span className="login-feature-icon"><ShieldCheck size={19} /></span><span><b>Warranty tracking</b><small>Know what is covered, and get reminded before it expires.</small></span></li>
+          <li><span className="login-feature-icon"><Mail size={19} /></span><span><b>Gmail auto-import</b><small>Invoice emails flow into your vault automatically.</small></span></li>
+        </ul>
+        <div className="login-brand-foot"><ShieldCheck size={15} /> Your bills, in one safe place</div>
+      </section>
+      <section className="login-side">
+        <div className="login-card">
+          <h2>Welcome to Raseed</h2>
+          <p className="login-card-copy">Login to open your vault. Your bills stay private to your account — nothing is shared.</p>
+          {authError && <div className="error-box">{authError}</div>}
+          <a className="google-button" href={`${API}/api/auth/google`}><GoogleIcon /> Continue with Google</a>
+          <p className="login-note">New to Raseed? Continuing with Google creates your account automatically — then three quick questions set up your vault.</p>
+          <div className="login-card-foot">रसीद <span>•</span> HAR BILL SAMBHAAL KE</div>
+        </div>
+      </section>
+    </div>
+  );
+}
 
 function App() {
   const [bills, setBills] = useState([]);
@@ -310,6 +382,18 @@ function App() {
     }
     checkAuth(0);
     return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    // If the sign-in expires while the app is open, apiFetch says so
+    // (see above): drop the saved sign-in and fall back to the login
+    // page rather than a dashboard that can no longer load anything.
+    function onSessionExpired() {
+      try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(AUTH_CACHE_KEY); } catch { /* ignore */ }
+      setAuth(prev => (prev?.connected ? { connected: false, auth_configured: true, profile: null, profile_complete: false } : prev));
+    }
+    window.addEventListener("raseed-session-expired", onSessionExpired);
+    return () => window.removeEventListener("raseed-session-expired", onSessionExpired);
   }, []);
 
   async function saveProfile(e) {
@@ -581,6 +665,14 @@ function App() {
     activeNav === "Warranty Tracker" ? "Know what is covered and what needs attention." :
     activeNav === "Reminders" ? "Bills with warranties that need a little attention." : "Make Raseed work the way you like.";
 
+  // Login-first: until the sign-in check answers, show only the
+  // branded splash; a signed-out visitor gets the standalone login
+  // page, never the dashboard shell. (When Google sign-in is not
+  // configured on the backend at all, `guest` stays false and the
+  // app keeps its local single-user behaviour, exactly as before.)
+  if (auth === null) return <SplashScreen dark={dark} />;
+  if (guest) return <LoginPage authError={gmailError} dark={dark} />;
+
   return (
     <div className={`app-shell ${dark ? "dark" : ""}`}>
       <aside className="sidebar">
@@ -630,6 +722,7 @@ function App() {
               : guest
               ? <a className="user-chip" href={`${API}/api/auth/google`}><span className="avatar"><LogIn size={15} /></span><span>Login</span></a>
               : <button className="user-chip" onClick={() => navigate("Settings")}><span className="avatar">{firstName.charAt(0).toUpperCase()}</span><span>Hi, {firstName}</span><ChevronDown size={15} /></button>}
+            {auth?.connected && <button className="icon-button" title="Log out" aria-label="Log out" onClick={logout}><LogOut size={19} /></button>}
           </div>
         </header>
 
