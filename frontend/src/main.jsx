@@ -215,11 +215,53 @@ function SplashScreen({ dark }) {
 }
 
 // The standalone login page, reached from the landing page.
-// Sign-in is Google, the backend's one auth method, so "login" and
-// "signup" are the same button — the mode only changes the words:
-// for a first-time visitor the button creates the account, and the
-// quick profile questions then run inside the app as before.
-function LoginPage({ authError, dark, mode, onBack }) {
+// Two doors into the same vault: email + password (accounts are
+// created right here) and Google. Both end at the exact same
+// session — the password endpoints hand back the same login
+// token a Google sign-in leaves in the URL, and the app stores
+// it the same way — so after either door the rest of the app
+// cannot tell them apart. The mode picks which form shows:
+// "signup" asks for a name as well, then the quick profile
+// questions run inside the app as before.
+function LoginPage({ authError, dark, mode, onBack, onAuthed }) {
+  const signup = mode === "signup";
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [formError, setFormError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submitPassword(e) {
+    e.preventDefault();
+    setFormError("");
+    if (signup && !name.trim()) { setFormError("Please tell us your name."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setFormError("Please enter a valid email address."); return; }
+    if (signup && password.length < 8) { setFormError("Your password needs at least 8 characters."); return; }
+    if (!signup && !password) { setFormError("Please enter your password."); return; }
+    setBusy(true);
+    try {
+      // Plain fetch, not apiFetch: a stored token must not ride
+      // along, and a 401 here is an answer to show, not a session
+      // expiring. credentials: "include" lets the API set the
+      // session cookie, exactly as after Google sign-in.
+      const res = await fetch(`${API}${signup ? "/api/auth/signup" : "/api/auth/login"}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(signup
+          ? { name: name.trim(), email: email.trim(), password }
+          : { email: email.trim(), password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Something went wrong. Please try again.");
+      onAuthed(data);
+    } catch (err) {
+      setFormError(err.message === "Failed to fetch"
+        ? "Could not reach the server — it may be waking up. Please try again in a few seconds."
+        : err.message);
+    } finally { setBusy(false); }
+  }
+
   return (
     <div className={`login-page ${dark ? "dark" : ""}`}>
       <section className="login-brand-panel">
@@ -240,15 +282,31 @@ function LoginPage({ authError, dark, mode, onBack }) {
       <section className="login-side">
         <div className="login-card">
           {onBack && <button className="login-back" onClick={onBack}>← Back to home</button>}
-          <h2>{mode === "signup" ? "Create your account" : "Welcome back"}</h2>
-          <p className="login-card-copy">{mode === "signup"
-            ? "Sign up with Google to start your own bill vault — it takes a few seconds, and your bills stay private to your account."
+          <h2>{signup ? "Create your account" : "Welcome back"}</h2>
+          <p className="login-card-copy">{signup
+            ? "Sign up with your email to start your own bill vault — it takes a few seconds, and your bills stay private to your account."
             : "Login to open your vault. Your bills stay private to your account — nothing is shared."}</p>
           {authError && <div className="error-box">{authError}</div>}
+          <form className="auth-form login-form" onSubmit={submitPassword} noValidate>
+            {signup && (
+              <label className="field"><span>Your name</span>
+                <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Urvi Garg" autoComplete="name" autoFocus />
+              </label>
+            )}
+            <label className="field"><span>Email</span>
+              <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" autoFocus={!signup} />
+            </label>
+            <label className="field"><span>Password</span>
+              <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder={signup ? "At least 8 characters" : "Your password"} autoComplete={signup ? "new-password" : "current-password"} />
+            </label>
+            {formError && <div className="error-box">{formError}</div>}
+            <button className="primary-button auth-submit" type="submit" disabled={busy}>{busy ? (signup ? "Creating your account…" : "Logging in…") : (signup ? "Create account" : "Log in")}</button>
+          </form>
+          <div className="login-divider"><span>or</span></div>
           <a className="google-button" href={`${API}/api/auth/google`}><GoogleIcon /> Continue with Google</a>
-          <p className="login-note">{mode === "signup"
-            ? "Already have an account? Continue with the same Google account and you will land straight in your vault."
-            : "New to Raseed? Continuing with Google creates your account automatically — then three quick questions set up your vault."}</p>
+          <p className="login-note">{signup
+            ? "Already have an account? Go back and tap Login. Signed up with Google before? Continue with Google — the same email is the same vault."
+            : "New to Raseed? Go back and tap Get Started — creating your account takes a few seconds, then three quick questions set up your vault."}</p>
           <div className="login-card-foot">रसीद <span>•</span> HAR BILL SAMBHAAL KE</div>
         </div>
       </section>
@@ -290,7 +348,7 @@ function LandingPage({ dark, onLogin, onSignup }) {
             <button className="primary-button" onClick={onSignup}>Get Started Free</button>
             <button className="secondary-button landing-alt" onClick={onLogin}>I already have an account</button>
           </div>
-          <span className="landing-assure">Free to use · Sign in with Google · Your bills stay private</span>
+          <span className="landing-assure">Free to use · Google or email sign-in · Your bills stay private</span>
         </div>
         <div className="landing-visual" aria-hidden="true">
           <div className="hero-phone">
@@ -506,6 +564,17 @@ function App() {
     } catch (err) {
       setProfileError(err.message);
     } finally { setProfileSaving(false); }
+  }
+
+  // Email + password sign-in ends here, holding the same answer
+  // Google sign-in produces: keep the token the way the URL
+  // fragment would have left it, remember the same auth answer,
+  // and the app opens exactly as it does after Google.
+  function handlePasswordAuth(data) {
+    if (data?.token) { try { localStorage.setItem(TOKEN_KEY, data.token); } catch { /* private mode */ } }
+    writeAuthCache(data);
+    setAuth(data);
+    if (data?.profile?.name) setProfileForm(f => ({ ...f, name: data.profile.name }));
   }
 
   async function logout() {
@@ -767,7 +836,7 @@ function App() {
     if (authView === "landing" && !gmailError) {
       return <LandingPage dark={dark} onLogin={() => setAuthView("login")} onSignup={() => setAuthView("signup")} />;
     }
-    return <LoginPage mode={authView === "signup" ? "signup" : "login"} authError={gmailError} dark={dark} onBack={() => setAuthView("landing")} />;
+    return <LoginPage mode={authView === "signup" ? "signup" : "login"} authError={gmailError} dark={dark} onBack={() => setAuthView("landing")} onAuthed={handlePasswordAuth} />;
   }
 
   return (

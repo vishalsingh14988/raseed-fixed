@@ -1287,3 +1287,22 @@ html{scroll-behavior:smooth}
 .landing-how{padding:34px 22px 4px}
 .landing-steps{grid-template-columns:1fr}
 }
+
+/* ============================================================
+   EMAIL + PASSWORD FORM — the login card's own form, sitting
+   above an "or" divider and the Google button (email-password
+   auth). Appended last so it wins the cascade. The field and
+   input look itself comes from the .auth-form rules in the
+   Stitch layer above; this layer adds the divider, tightens
+   the in-form error box, and gives the login page dark-mode
+   field colours (the .auth-form dark rules are scoped to
+   .app-shell and never reach this standalone page).
+   ============================================================ */
+.login-form .error-box{margin:0}
+.login-divider{display:flex;align-items:center;gap:14px;margin:22px 0 18px;color:#94a3b8;font-size:12px;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.login-divider::before,.login-divider::after{content:"";flex:1;height:1px;background:#e2e8f0}
+.login-page.dark .login-divider{color:#7d948c}
+.login-page.dark .login-divider::before,.login-page.dark .login-divider::after{background:#1d423c}
+.login-page.dark .login-form .field span{color:#c9d8d2}
+.login-page.dark .login-form .field input{background:#0a241f;border-color:#1d423c;color:#e6f4ea}
+.login-page.dark .login-form .field input:focus{background:#0a241f;border-color:#0c4a42}
