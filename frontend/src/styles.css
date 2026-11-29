@@ -1122,3 +1122,40 @@ button.upload-card:hover{background:#f0fdf7}
 .app-shell.dark .auth-copy{color:#94a3b8}
 .app-shell.dark .eyebrow{color:#00d09c}
 .app-shell.dark ::selection{background:#00d09c;color:#08322d}
+/* ============================================================
+   LAYOUT FIX — Home columns must never overlap (final layer)
+   Root cause: .home-left's grid items kept their automatic
+   minimum size (min-content). .summary-grid's min-content is
+   ~722px (4 stat cards: 46px tile + gaps + text that cannot
+   shrink) and .hero-card's is ~654px (.hero-pill contributes
+   its full width:min(430px,100%) = 430px, plus the fixed
+   150px .hero-art, gap and padding). At laptop widths
+   (~1180-1500px viewport, e.g. ~1280px at 150% scaling) the
+   1fr left column is only ~480-580px wide, so both items
+   rendered wider than their track and spilled ~80-145px into
+   the 350px right rail: the Warranty Reminders rail card
+   (later in DOM) painted over the 4th stat card, and the
+   phone (.hero-phone is position:relative + rotate transform,
+   so it paints above non-positioned cards) sat on top of the
+   Scan / Upload card. Fix: let every Home grid item shrink to
+   its track, cap the hero pill instead of forcing 430px,
+   allow the stat tracks/cards to shrink, and use a 2x2 stats
+   grid + slimmer hero art and bill rows in the cramped band.
+   No colours, fonts or radii changed.
+   ============================================================ */
+.home-left>*,.home-right>*{min-width:0}
+.hero-card{min-width:0}
+.hero-pill{width:100%;max-width:430px}
+.summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.summary-card{min-width:0}
+.summary-card>div{min-width:0}
+@media(max-width:1450px){
+.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero-art{width:110px}
+.hero-phone{width:76px;height:140px}
+.home-row{grid-template-columns:52px minmax(0,1fr) 84px 70px 96px 18px}
+}
+@media(max-width:800px){
+.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-row{grid-template-columns:47px minmax(0,1fr) 18px}
+}
