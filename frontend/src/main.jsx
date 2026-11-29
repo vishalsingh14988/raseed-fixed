@@ -100,6 +100,10 @@ const STRINGS = {
     // Landing page
     "landing.features": "Features",
     "landing.how": "How it works",
+    "landing.featuresEyebrow": "WHY RASEED",
+    "landing.featuresTitle": "Everything your bills need, in one place",
+    "landing.howEyebrow": "HOW IT WORKS",
+    "landing.howTitle": "Set up in three simple steps",
     "landing.login": "Login",
     "getStarted": "Get Started",
     "getStartedFree": "Get Started Free",
@@ -206,6 +210,8 @@ const STRINGS = {
     // Bills panel (My Bills / Warranty Tracker)
     "panel.eyebrowManage": "MANAGE YOUR RECEIPTS",
     "panel.eyebrowCollection": "YOUR COLLECTION",
+    "panel.eyebrowWarranty": "WARRANTY ALERTS",
+    "panel.eyebrowSettings": "APP SETTINGS",
     "panel.recentlyAdded": "Recently added bills",
     "panel.warrantyOverview": "Warranty overview",
     "panel.upcomingReminders": "Upcoming warranty reminders",
@@ -449,6 +455,10 @@ const STRINGS = {
     "sub.settings": "Raseed को अपने हिसाब से चलाएं।",
     "landing.features": "फ़ीचर्स",
     "landing.how": "यह कैसे काम करता है",
+    "landing.featuresEyebrow": "रसीद ही क्यों",
+    "landing.featuresTitle": "आपके बिलों के लिए सब कुछ, एक ही जगह",
+    "landing.howEyebrow": "यह कैसे काम करता है",
+    "landing.howTitle": "तीन आसान चरणों में शुरू करें",
     "landing.login": "लॉगिन",
     "getStarted": "शुरू करें",
     "getStartedFree": "मुफ़्त में शुरू करें",
@@ -551,6 +561,8 @@ const STRINGS = {
     "spending.modalCopy": "आपके वॉल्ट की हर श्रेणी, सबसे बड़ी पहले — कुछ भी छिपा नहीं है।",
     "panel.eyebrowManage": "अपनी रसीदें संभालें",
     "panel.eyebrowCollection": "आपका कलेक्शन",
+    "panel.eyebrowWarranty": "वारंटी अलर्ट",
+    "panel.eyebrowSettings": "ऐप सेटिंग्स",
     "panel.recentlyAdded": "हाल में जोड़े गए बिल",
     "panel.warrantyOverview": "वारंटी सारांश",
     "panel.upcomingReminders": "आने वाले वारंटी रिमाइंडर",
@@ -1034,6 +1046,7 @@ function LoginPage({ authError, dark, mode, onBack, onAuthed, lang, onLangChange
         <div className="login-lang-row"><LanguageToggle lang={lang} onChange={onLangChange} /></div>
         <div className="login-card">
           {onBack && <button className="login-back" onClick={onBack}>{t("backHome")}</button>}
+          <div className="eyebrow">{t("brandCaption")}</div>
           <h2>{signup ? t("signup.title") : t("login.title")}</h2>
           <p className="login-card-copy">{signup
             ? t("signup.copy")
@@ -1115,6 +1128,7 @@ function LandingPage({ dark, onLogin, onSignup, lang, onLangChange }) {
       </section>
 
       <section className="landing-features" id="features">
+        <div className="landing-section-head"><div className="eyebrow">{t("landing.featuresEyebrow")}</div><h2>{t("landing.featuresTitle")}</h2></div>
         <div className="landing-feature-card">
           <span className="login-feature-icon"><Camera size={20} /></span>
           <b>{t("feat.storage.title")}</b>
@@ -1133,7 +1147,8 @@ function LandingPage({ dark, onLogin, onSignup, lang, onLangChange }) {
       </section>
 
       <section className="landing-how" id="how-it-works">
-        <h2>{t("landing.how")}</h2>
+        <div className="eyebrow">{t("landing.howEyebrow")}</div>
+        <h2>{t("landing.howTitle")}</h2>
         <div className="landing-steps">
           <div className="landing-step"><span className="landing-step-num">1</span><b>{t("how.1.title")}</b><p>{t("how.1.copy")}</p></div>
           <div className="landing-step"><span className="landing-step-num">2</span><b>{t("how.2.title")}</b><p>{t("how.2.copy")}</p></div>
@@ -1928,11 +1943,18 @@ function App() {
             <div className="home-left">
               <section className="hero-card">
                 <div className="hero-copy">
+                  <div className="eyebrow hero-eyebrow">{t("brandCaption")}</div>
                   <h1>{auth ? t("greetingName", { name: firstName }) : t("greeting")} 👋</h1>
                   <p>{t("hero.copy")}</p>
+                  {!guest && (
+                    <div className="hero-metrics">
+                      <div className="hero-metric"><small>{t("stat.totalSpent")}</small><b className="hero-metric-value">{money(counts.totalSpent || null)}</b></div>
+                      <div className="hero-metric"><small>{t("stat.activeWarranties")}</small><b className="hero-metric-value mint">{counts.active}</b><span className="hero-metric-note">{t("stat.currentlyCovered")}</span></div>
+                    </div>
+                  )}
                   {auth !== null && (guest
                     ? <a className="hero-pill hero-pill-link" href={`${API}/api/auth/google`}><LogIn size={17} /> {t("hero.loginPill")} <span className="hero-go">→</span></a>
-                    : <button className="hero-pill" onClick={() => setUploadOpen(true)}><Upload size={16} /> {t("hero.uploadPill")} <span className="hero-go">→</span></button>)}
+                    : <button className="hero-pill accent" onClick={() => setUploadOpen(true)}><Upload size={16} /> {t("hero.uploadPill")} <span className="hero-go">→</span></button>)}
                   <span className="hero-hand">{t("hero.hand")}</span>
                 </div>
                 <div className="hero-art"><div className="hero-phone"><span className="hero-phone-logo"><ClipboardList size={22} /></span><b>रसीद</b><span className="hero-check">✓</span></div></div>
@@ -1946,7 +1968,7 @@ function App() {
               </section>
 
               <section className="panel home-bills">
-                <div className="panel-heading"><div><h2>{t("recentBills")}</h2></div><button className="text-button view-all" onClick={() => navigate("My Bills")}>{t("viewAll")}</button></div>
+                <div className="panel-heading"><div><div className="eyebrow">{t("panel.eyebrowCollection")}</div><h2>{t("recentBills")}</h2></div><button className="text-button view-all" onClick={() => navigate("My Bills")}>{t("viewAll")}</button></div>
                 {guest ? <div className="empty-state"><div className="empty-icon"><FileText size={27} /></div><b>{t("hero.loginPill")}</b><span>{t("empty.vaultPersonal")}</span><a className="primary-button" href={`${API}/api/auth/google`}><LogIn size={17} /> {t("loginWithGoogle")}</a></div>
                   : recentBills.length === 0 ? <div className="empty-state"><div className="empty-icon"><FileText size={27} /></div><b>{t("empty.noBillsTitle")}</b><span>{t("empty.noBillsSub")}</span><button className="primary-button" onClick={() => setUploadOpen(true)}><Plus size={17} /> {t("addBill")}</button></div>
                   : <div className="bill-list">{recentBills.map(bill => { const info = companyInfo(bill); const cc = CAT_COLORS[bill.category] || CAT_COLORS.Other; return (
@@ -1967,7 +1989,7 @@ function App() {
                 ? <section className="upload-card"><span className="upload-cam">📷</span><b>{t("uploadCard.title")}</b><span>{t("uploadCard.guestSub")}</span></section>
                 : <button className="upload-card" data-tour="upload" onClick={() => setUploadOpen(true)}><span className="upload-cam">📷</span><b>{t("uploadCard.title")}</b><span>{t("uploadCard.sub")}</span><small>{t("uploadCard.small")}</small></button>}
               <section className="panel rail-card" data-tour="warranty-reminders">
-                <div className="panel-heading"><div><h2>{t("bell.reminders")}</h2></div><button className="text-button view-all" onClick={() => navigate("Reminders")}>{t("viewAll")}</button></div>
+                <div className="panel-heading"><div><div className="eyebrow">{t("panel.eyebrowWarranty")}</div><h2>{t("bell.reminders")}</h2></div><button className="text-button view-all" onClick={() => navigate("Reminders")}>{t("viewAll")}</button></div>
                 {warrantyBills.length === 0 ? <p className="rail-empty">{t("rail.warrantyEmpty")}</p>
                   : warrantyBills.map(bill => { const left = daysLeft(bill.warranty_end); return (
                     <button className="wrow" key={bill.id} onClick={() => setSelectedBill(bill)}>
@@ -1977,7 +1999,7 @@ function App() {
                     </button>); })}
               </section>
               <section className="panel rail-card">
-                <div className="panel-heading"><div><h2>{t("spending.title")}</h2></div><span className="rail-select">{t("spending.allTime")}</span></div>
+                <div className="panel-heading"><div><div className="eyebrow">{t("spending.eyebrow")}</div><h2>{t("spending.title")}</h2></div><span className="rail-select">{t("spending.allTime")}</span></div>
                 {spending.length === 0 ? <p className="rail-empty">{t("spending.empty")}</p>
                   : <div className="donut-wrap"><div className="donut" style={{ background: donutGradient }}><div className="donut-hole"><b>{money(counts.totalSpent || null)}</b><span>{t("spending.total")}</span></div></div>
                     <div className="donut-legend">{spending.slice(0, 4).map(([cat, amt], i) => <div className="lrow" key={cat}><i style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} /><span className="lrow-name">{catLabel(cat)}</span><span className="lrow-pct">{counts.totalSpent ? Math.round((amt / counts.totalSpent) * 100) : 0}%</span><b>{money(amt)}</b></div>)}</div></div>}
@@ -1989,7 +2011,7 @@ function App() {
 
         {activeNav === "Settings" && (
           <section className="panel settings-panel">
-            <div className="panel-heading"><div><h2>{t("settings.preferences")}</h2><p>{t("settings.preferencesSub")}</p></div></div>
+            <div className="panel-heading"><div><div className="eyebrow">{t("panel.eyebrowSettings")}</div><h2>{t("settings.preferences")}</h2><p>{t("settings.preferencesSub")}</p></div></div>
             <div className="setting-row"><div className="setting-symbol"><Bell size={19} /></div><div className="setting-copy"><b>{t("bell.reminders")}</b><span>{t("settings.remindersSub")}</span></div><button className={`toggle ${remindersEnabled ? "on" : ""}`} onClick={() => { setRemindersEnabled(v => !v); setNotice(remindersEnabled ? t("settings.remindersPaused") : t("settings.remindersEnabled")); }} aria-label={t("settings.toggleReminders")}><span /></button></div>
             <div className="setting-row"><div className="setting-symbol"><Moon size={19} /></div><div className="setting-copy"><b>{t("settings.appearance")}</b><span>{t("settings.appearanceSub")}</span></div><button className="soft-button" onClick={() => { const next = !dark; setDark(next); try { localStorage.setItem("raseed_dark", next ? "1" : "0"); } catch { /* storage unavailable */ } }}>{dark ? <Sun size={16} /> : <Moon size={16} />}{dark ? t("settings.lightMode") : t("settings.darkMode")}</button></div>
             <div className="setting-row"><div className="setting-symbol"><Languages size={19} /></div><div className="setting-copy"><b>{t("language")}</b><span>{t("settings.languageSub")}</span></div><LanguageToggle lang={lang} onChange={changeLang} /></div>
@@ -2082,7 +2104,21 @@ function App() {
             {loading ? <div className="empty-state"><RefreshCw className="spin" size={24} /><b>{t("loading.bills")}</b></div> :
               visibleBills.length === 0 ? <div className="empty-state"><div className="empty-icon"><FileText size={27} /></div><b>{guest ? t("hero.loginPill") : query ? t("empty.noMatchTitle") : filter !== "All Documents" ? t("empty.filterTitle") : t("empty.noBillsTitle")}</b><span>{guest ? t("empty.vaultPersonal") : query ? t("empty.noMatchSub") : filter !== "All Documents" ? t("empty.filterSub", { n: counts.all, s: lang === "hi" ? "" : counts.all === 1 ? "" : "s", filter: filterLabel(filter) }) : t("empty.noBillsSub")}</span>{guest ? <a className="primary-button" href={`${API}/api/auth/google`}><LogIn size={17} /> {t("loginWithGoogle")}</a> : filter !== "All Documents" || query ? <button className="primary-button" onClick={() => { setQuery(""); navigate("My Bills"); }}>{t("showAllDocs")}</button> : <button className="primary-button" onClick={() => setUploadOpen(true)}><Plus size={17} /> {t("addBill")}</button>}</div> :
               <div className="bill-list">
-                {visibleBills.map(bill => { const info = companyInfo(bill); return <button className="bill-row" key={bill.id} onClick={() => setSelectedBill(bill)}>
+                {visibleBills.map(bill => { const info = companyInfo(bill); if (activeNav === "Warranty Tracker") { const left = daysLeft(bill.warranty_end); return (
+                  <button className="bill-row warranty-row" key={bill.id} onClick={() => setSelectedBill(bill)}>
+                    <span className="warranty-row-top">
+                      <BillLogo bill={bill} />
+                      <span className="bill-main"><b>{bill.product || bill.original_filename || t("untitledBill")}</b><small>{bill.seller || (bill.category ? catLabel(bill.category) : t("purchase"))}{info.about ? ` · ${info.about}` : ""} · {formatDate(bill.purchase_date)}</small></span>
+                      <span className="warranty-row-amt">{money(bill.amount)}</span>
+                      <Status status={bill.warranty_status} />
+                    </span>
+                    <span className="warranty-row-bar">
+                      <span className="warranty-row-meta"><small>{t("bill.warrantyEnds")}</small><b>{bill.warranty_lifetime ? t("bill.neverLifetime") : formatDate(bill.warranty_end)}</b>{!bill.warranty_lifetime && left !== null ? <small className="warranty-row-days">{left < 0 ? t("status.expired") : t("chip.daysLeft", { n: left })}</small> : null}</span>
+                      <WarrantyBar bill={bill} />
+                    </span>
+                    {(bill.invoice_no || bill.order_no) ? <span className="warranty-drawer">{bill.invoice_no ? <span className="warranty-drawer-item"><small>{t("d.invoiceNo")}</small><b>{bill.invoice_no}</b></span> : null}{bill.order_no ? <span className="warranty-drawer-item"><small>{t("d.orderNo")}</small><b>{bill.order_no}</b></span> : null}</span> : null}
+                  </button>); }
+                  return <button className="bill-row" key={bill.id} onClick={() => setSelectedBill(bill)}>
                   <BillLogo bill={bill} />
                   <span className="bill-main"><b>{bill.product || bill.original_filename || t("untitledBill")}{bill.needs_review ? <span className="review-chip">{t("review.chip")}</span> : null}</b><small>{bill.seller || (bill.category ? catLabel(bill.category) : t("purchase"))}{info.about ? ` · ${info.about}` : ""} · {formatDate(bill.purchase_date)}</small></span>
                   <span className="bill-meta"><small>{t("bill.amount")}</small><b>{money(bill.amount)}</b></span>

@@ -1371,3 +1371,143 @@ html{scroll-behavior:smooth}
 .app-shell.dark .lang-toggle button.on,.landing-page.dark .lang-toggle button.on,.login-page.dark .lang-toggle button.on{background:#00d09c;color:#08322d;box-shadow:none}
 .app-shell.dark .lang-toggle button:not(.on):hover,.landing-page.dark .lang-toggle button:not(.on):hover,.login-page.dark .lang-toggle button:not(.on):hover{color:#e6f4ea}
 @media(max-width:800px){.lang-toggle button{padding:5px 9px;font-size:11px}}
+
+/* ============================================================
+   STITCH DESIGN SYSTEM — FULL BUILD + CRED-BOLD FINTECH
+   (final layer; wins the cascade)
+   PR #3 only layered the Stitch colours/fonts over the old
+   component shapes. This layer builds the actual spec from
+   DESIGN__2.md: the typography scale (headline-xl/lg/md with
+   label-sm eyebrows on every section header), the 1.5rem /
+   1rem / 2.5rem spacing rhythm on a 1280px canvas, Level-1 /
+   Level-2 elevation, grouped bill lists (one white card per
+   list, hairline row separators), warranty cards with a
+   countdown bar and recessed details drawer, spec inputs,
+   and a CRED-bold deep-teal Home hero with huge tabular
+   metrics. Dark mode follows the same tokens. The tour
+   card's PR #9 translucency is untouched.
+   ============================================================ */
+
+/* ---- Typography scale (Plus Jakarta Sans) ---- */
+.welcome h1{font-size:32px;font-weight:700;line-height:40px;letter-spacing:-.02em}
+.panel-heading h2,.modal-head h2{font-size:20px;font-weight:700;line-height:26px;letter-spacing:-.01em}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#0c4a42}
+.welcome p{color:#334155}
+.panel-heading p,.modal-head p{color:#475569}
+.summary-card b{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.bill-amt,.bill-meta b,.sr-amount,.lrow b,.donut-hole b,.detail-grid b,.warranty-row-amt,.summary-card b{font-variant-numeric:tabular-nums}
+
+/* ---- Canvas & spacing rhythm ---- */
+.main-area{max-width:1280px}
+.welcome{margin:40px 0 28px}
+.home-grid{gap:24px;margin-top:24px}
+.home-left,.home-right{gap:24px}
+.panel{padding:24px}
+.rail-card{padding:24px}
+.summary-card{padding:20px 22px}
+.landing-hero,.landing-features,.landing-how{max-width:1280px}
+
+/* ---- Elevation: Level 1 cards, Level 2 floating/modals ---- */
+.intro-card,.gmail-card,.panel,.summary-card,.rail-card,.landing-feature-card,.landing-step{background:#ffffff;border:1px solid #eef2f6;box-shadow:0 4px 20px -2px rgba(12,74,66,.04)}
+.modal,.search-results,.landing-chip{border:1px solid #e2e8f0;box-shadow:0 12px 32px -4px rgba(12,74,66,.08),0 4px 12px -2px rgba(0,0,0,.03)}
+.icon-button{box-shadow:none}
+
+/* ---- Buttons: pill, 52px primary, spec press states ---- */
+.primary-button{font-weight:700}
+.primary-button:active{background:#08322d;border-color:#08322d;transform:scale(.98)}
+.secondary-button:active,.soft-button:active{background:#f1f5f9;transform:scale(.98)}
+.upload-card{border-color:#00d09c}
+.upload-card .upload-cam{background:#00d09c;color:#0c4a42}
+button.upload-card:hover{border-color:#00d09c;background:#f0fdf7}
+
+/* ---- CRED-bold hero: deep teal panel, huge tabular metrics ---- */
+.hero-card{background:linear-gradient(120deg,#0c4a42 0%,#08322d 62%,#00322c 100%);border:1px solid #08322d;border-radius:32px;padding:32px;box-shadow:0 12px 32px -4px rgba(12,74,66,.25);color:#ffffff}
+.hero-eyebrow{color:#00d09c;margin-bottom:10px}
+.hero-copy h1{color:#ffffff;font-size:32px;line-height:40px;letter-spacing:-.02em}
+.hero-copy p{color:#c3ddd7}
+.hero-metrics{display:flex;gap:44px;flex-wrap:wrap;margin:24px 0 8px}
+.hero-metric small{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#9fc6bd;margin-bottom:6px}
+.hero-metric-value{display:block;font-size:40px;font-weight:800;line-height:48px;letter-spacing:-.03em;color:#ffffff;font-variant-numeric:tabular-nums}
+.hero-metric-value.mint{color:#00d09c}
+.hero-metric-note{display:block;font-size:12px;color:#9fc6bd;margin-top:4px}
+.hero-pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:#ffffff;min-height:52px}
+.hero-pill:hover{background:rgba(255,255,255,.16)}
+.hero-pill.accent{background:#00d09c;border-color:#00d09c;color:#0c4a42;font-weight:800;box-shadow:0 8px 22px -4px rgba(0,208,156,.45)}
+.hero-pill.accent:hover{background:#00d09c;filter:brightness(1.05)}
+.hero-pill.accent .hero-go{background:#0c4a42;color:#00d09c}
+.hero-hand{color:#9fc6bd}
+.hero-card .hero-phone{background:linear-gradient(160deg,#146556,#0a3d35);border:1px solid rgba(255,255,255,.18)}
+.hero-card .hero-phone b{color:#ffffff}
+
+/* ---- Grouped lists: one white card per list ---- */
+.bills-panel,.home-bills{background:transparent;border:0;box-shadow:none;padding:0}
+.bills-panel .panel-heading,.home-bills .panel-heading{margin-bottom:16px}
+.bills-panel .list-toolbar{border-bottom:0;margin:0 0 16px}
+.bill-list{background:#ffffff;border:1px solid #eef2f6;border-radius:24px;box-shadow:0 4px 20px -2px rgba(12,74,66,.04);overflow:hidden}
+.bill-list .bill-row{border-bottom:1px solid #f1f5f9;padding:16px 20px}
+.bill-list .bill-row:last-child{border-bottom:0}
+.rail-card .wrow{border-top-color:#f1f5f9}
+.setting-row{border-bottom-color:#f1f5f9}
+
+/* ---- Days pills take the full chip tokens (borders included) ---- */
+.days-pill{border:1px solid transparent;padding:4px 12px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.days-pill.green{border-color:#a7f3d0}
+.days-pill.amber{border-color:#fde68a}
+.days-pill.pink{border-color:#fecaca}
+
+/* ---- Warranty cards (Warranty Tracker) ---- */
+.bill-list .warranty-row{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:20px;text-align:left}
+.warranty-row-top{display:flex;align-items:center;gap:14px}
+.warranty-row-top .bill-main{flex:1}
+.warranty-row-amt{font-size:15px;font-weight:800;color:#0b1c30;white-space:nowrap}
+.warranty-row-bar{display:flex;flex-direction:column}
+.warranty-row-meta{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.warranty-row-meta small{font-size:11px;font-weight:700;letter-spacing:.04em;color:#64748b}
+.warranty-row-meta b{font-size:13px;color:#0b1c30;font-variant-numeric:tabular-nums}
+.warranty-row-days{letter-spacing:0;text-transform:none}
+.warranty-row .warranty-bar{height:8px}
+.warranty-drawer{display:flex;gap:28px;flex-wrap:wrap;background:#f8fafc;border-radius:16px;padding:12px 16px}
+.warranty-drawer-item small{display:block;font-size:10px;font-weight:700;letter-spacing:.05em;color:#64748b;margin-bottom:3px}
+.warranty-drawer-item b{font-size:13px;color:#0b1c30;font-variant-numeric:tabular-nums}
+.detail-modal .warranty-bar{height:8px}
+
+/* ---- Inputs: Ask Raseed joins the spec input treatment ---- */
+.agent-form input{height:48px;border:1px solid #e2e8f0;border-radius:16px;background:#ffffff;color:#0b1c30;padding:0 16px}
+.agent-form input:focus{outline:none;border:1.5px solid #0c4a42;box-shadow:0 0 0 4px rgba(0,208,156,.15)}
+.sort-button{border-radius:999px;border:1px solid #e2e8f0;background:#ffffff;color:#0c4a42;font-weight:600}
+.sort-button:hover{background:#f1f5f9}
+
+/* ---- Landing & login: spec type scale + section headers ---- */
+.landing-copy h1{font-size:40px;font-weight:800;line-height:48px;letter-spacing:-.03em}
+.landing-section-head{grid-column:1/-1}
+.landing-section-head h2,.landing-how h2{font-size:32px;font-weight:700;line-height:40px;letter-spacing:-.02em;color:#0b1c30;margin:8px 0 0}
+.landing-features{gap:20px}
+.landing-feature-card,.landing-step{padding:24px}
+.login-brand-panel h1{font-size:40px;line-height:48px;letter-spacing:-.03em}
+.login-card h2{font-size:24px;line-height:30px;letter-spacing:-.01em;margin-top:8px}
+
+/* ---- Dark mode: same tokens on dark surfaces, hero stays teal ---- */
+.app-shell.dark .bills-panel,.app-shell.dark .home-bills{background:transparent;border-color:transparent;box-shadow:none}
+.app-shell.dark .bill-list{background:#0d2b27;border-color:#1d423c;box-shadow:none}
+.app-shell.dark .bill-list .bill-row{border-bottom-color:#1d423c}
+.app-shell.dark .hero-card{background:linear-gradient(120deg,#0a3d35 0%,#06231f 62%,#04211c 100%);border-color:#1d423c}
+.app-shell.dark .warranty-drawer{background:#0a241f}
+.app-shell.dark .warranty-row-amt,.app-shell.dark .warranty-row-meta b,.app-shell.dark .warranty-drawer-item b{color:#f2f7f4}
+.app-shell.dark .agent-form input{background:#0a241f;border-color:#1d423c;color:#e6f4ea}
+.app-shell.dark .sort-button{background:#0d2b27;border-color:#1d423c;color:#7ee8c7}
+.app-shell.dark .sort-button:hover{background:#10332d}
+.landing-page.dark .landing-section-head h2{color:#f2f7f4}
+
+@media(max-width:800px){
+.welcome h1{font-size:24px;line-height:30px;letter-spacing:-.01em}
+.hero-copy h1{font-size:26px;line-height:32px}
+.hero-metric-value{font-size:30px;line-height:36px;letter-spacing:-.02em}
+.hero-metrics{gap:28px}
+.hero-card{padding:24px}
+.landing-copy h1{font-size:30px;line-height:36px;letter-spacing:-.02em}
+.landing-section-head h2,.landing-how h2{font-size:24px;line-height:30px}
+.login-brand-panel h1{font-size:30px;line-height:36px}
+.bill-list .bill-row{padding:14px 16px}
+.bill-list .warranty-row{padding:16px}
+.warranty-row-top{flex-wrap:wrap}
+}
