@@ -17,6 +17,13 @@ const NAV = [
   [Home, "Home"], [FileText, "My Bills"], [ShieldCheck, "Warranty Tracker"],
   [Bell, "Reminders"], [Settings, "Settings"]
 ];
+// Guided-tour anchors for the sidebar entries (see GuidedTour below).
+const TOUR_NAV_TARGETS = {
+  "My Bills": "nav-bills",
+  "Warranty Tracker": "nav-warranty",
+  "Reminders": "nav-reminders",
+  "Settings": "nav-settings",
+};
 
 // Sign-in is remembered with a token kept in this browser, because the
 // login cookie alone is unreliable on phones: the website and the API are
@@ -396,6 +403,195 @@ function LandingPage({ dark, onLogin, onSignup }) {
   );
 }
 
+// ------------------------------------------------------------------
+// Guided tour — a game-style walkthrough for new users. A dimmed
+// overlay spotlights one control at a time, with a little arrow and
+// a short explanation; Next / Back walk through the steps, Skip and
+// Esc leave early. No library: targets are found through data-tour
+// attributes, measured with getBoundingClientRect, and the tooltip
+// flips above / below (or docks to an edge) to stay on screen.
+// ------------------------------------------------------------------
+const TOUR_STEPS = [
+  { target: "search", title: "Search your vault", text: "Find any bill in seconds — just type a product, brand or shop, and matches pop up as you type." },
+  { target: "sync", title: "Sync Gmail", text: "Connect Gmail once, and invoice emails land in your vault on their own. Tap this button anytime to fetch the latest bills." },
+  { target: "upload", title: "Scan / Upload Bill", text: "Bought something new? Tap here and drop a photo, PDF or screenshot of the bill — Raseed reads the details for you." },
+  { target: "stats", title: "Your vault at a glance", text: "Total bills, total spent and how many warranties are still active — always up to date, nothing to maintain." },
+  { target: "warranty-reminders", title: "Warranty Reminders", text: "Warranties ending soon appear here with their days left, so you can plan service or a replacement in time." },
+  { target: "nav-bills", title: "My Bills", text: "Every receipt you save lives here. Open any bill to see its file, amount and warranty details." },
+  { target: "nav-warranty", title: "Warranty Tracker", text: "One list for all your coverage — see what is still protected and what has already expired." },
+  { target: "nav-reminders", title: "Reminders", text: "Expiring-soon and expired warranties collect here, so nothing slips quietly past its last date." },
+  { target: "nav-settings", title: "Settings", text: "Theme, reminder preferences and your Gmail connection live here — connect or disconnect Gmail anytime. That's the tour — you're ready!" },
+];
+
+function tourTargetEl(target) {
+  return document.querySelector(`[data-tour="${target}"]`);
+}
+function tourElVisible(el) {
+  if (!el) return false;
+  const cs = window.getComputedStyle(el);
+  if (cs.display === "none" || cs.visibility === "hidden") return false;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0;
+}
+
+function GuidedTour({ steps, dark, onFinish, onSkip, onAbort }) {
+  const [list, setList] = useState([]);
+  const [currentKey, setCurrentKey] = useState(null);
+  const [rect, setRect] = useState(null);
+  const [cardSize, setCardSize] = useState({ w: 340, h: 210 });
+  const cardRef = React.useRef(null);
+
+  const resolveList = () => steps.filter(s => tourElVisible(tourTargetEl(s.target)));
+
+  // First paint: the Home view may need a moment to mount (the tour
+  // can be started from Settings), so retry a few times before
+  // deciding there is nothing to show.
+  useEffect(() => {
+    let cancelled = false;
+    let tries = 0;
+    const attempt = () => {
+      if (cancelled) return;
+      const l = resolveList();
+      if (l.length) { setList(l); setCurrentKey(l[0].target); return; }
+      if (++tries <= 6) { setTimeout(attempt, 200); return; }
+      onAbort();
+    };
+    const t = setTimeout(attempt, 80);
+    return () => { cancelled = true; clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const currentIndex = list.findIndex(s => s.target === currentKey);
+  const step = currentIndex >= 0 ? list[currentIndex] : null;
+
+  // If the current target dropped out of the resolved list (layout
+  // changed under us), fall back to the first step that is showing.
+  useEffect(() => {
+    if (currentKey && list.length && currentIndex === -1) setCurrentKey(list[0].target);
+  }, [currentKey, list, currentIndex]);
+
+  function goNext() {
+    const fresh = resolveList();
+    const pool = fresh.length ? fresh : list;
+    if (fresh.length) setList(fresh);
+    const i = pool.findIndex(s => s.target === currentKey);
+    if (i === -1) {
+      // Current target vanished — jump to the next step in the
+      // master order that is on screen now.
+      const master = steps.findIndex(s => s.target === currentKey);
+      const next = steps.slice(master + 1).find(s => pool.some(p => p.target === s.target));
+      if (next) { setCurrentKey(next.target); return; }
+      onFinish();
+      return;
+    }
+    if (i >= pool.length - 1) { onFinish(); return; }
+    setCurrentKey(pool[i + 1].target);
+  }
+  function goBack() {
+    const fresh = resolveList();
+    const pool = fresh.length ? fresh : list;
+    if (fresh.length) setList(fresh);
+    const i = pool.findIndex(s => s.target === currentKey);
+    if (i > 0) setCurrentKey(pool[i - 1].target);
+  }
+  const goNextRef = React.useRef(goNext);
+  goNextRef.current = goNext;
+  const goBackRef = React.useRef(goBack);
+  goBackRef.current = goBack;
+  const onSkipRef = React.useRef(onSkip);
+  onSkipRef.current = onSkip;
+
+  // Keyboard: Esc leaves the tour, arrow keys walk it.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); onSkipRef.current(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); goNextRef.current(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); goBackRef.current(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Keep the spotlight glued to the current target: scroll it into
+  // view, then re-measure on an interval and on scroll / resize so
+  // the highlight follows smooth scrolling and layout shifts.
+  useEffect(() => {
+    if (!currentKey) return;
+    const el = tourTargetEl(currentKey);
+    if (!el) {
+      const t = setTimeout(() => goNextRef.current(), 80);
+      return () => clearTimeout(t);
+    }
+    let alive = true;
+    try { el.scrollIntoView({ block: "center", inline: "nearest", behavior: "smooth" }); } catch { /* older browsers */ }
+    const measure = () => {
+      if (!alive) return;
+      const r = el.getBoundingClientRect();
+      const next = { left: r.left, top: r.top, width: r.width, height: r.height, right: r.right, bottom: r.bottom };
+      setRect(prev => (prev && Math.abs(prev.left - next.left) < 0.6 && Math.abs(prev.top - next.top) < 0.6 && Math.abs(prev.width - next.width) < 0.6 && Math.abs(prev.height - next.height) < 0.6) ? prev : next);
+    };
+    measure();
+    const t1 = setTimeout(measure, 140);
+    const t2 = setTimeout(measure, 450);
+    const iv = setInterval(measure, 200);
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, true);
+    const focusT = setTimeout(() => { try { cardRef.current?.querySelector(".tour-next")?.focus({ preventScroll: true }); } catch { /* ignore */ } }, 80);
+    return () => { alive = false; clearTimeout(t1); clearTimeout(t2); clearTimeout(focusT); clearInterval(iv); window.removeEventListener("resize", measure); window.removeEventListener("scroll", measure, true); };
+  }, [currentKey]);
+
+  // Measure the tooltip card so placement maths uses its real size.
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.width && (Math.abs(r.width - cardSize.w) > 2 || Math.abs(r.height - cardSize.h) > 2)) {
+      setCardSize({ w: r.width, h: r.height });
+    }
+  });
+
+  if (!step) return null; // still resolving targets
+
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const PAD = 8, GAP = 14, M = 12;
+  const spot = rect ? { x: rect.left - PAD, y: rect.top - PAD, w: rect.width + PAD * 2, h: rect.height + PAD * 2 } : null;
+  const cardW = Math.min(cardSize.w, vw - M * 2);
+  const cardH = cardSize.h;
+  let placement = "dock-bottom";
+  let top = vh - cardH - M;
+  let left = (vw - cardW) / 2;
+  if (rect) {
+    const centerX = rect.left + rect.width / 2;
+    left = Math.max(M, Math.min(centerX - cardW / 2, vw - cardW - M));
+    if (vh - (rect.bottom + PAD) >= cardH + GAP) { placement = "below"; top = rect.bottom + PAD + GAP; }
+    else if (rect.top - PAD >= cardH + GAP) { placement = "above"; top = rect.top - PAD - GAP - cardH; }
+    else if (rect.top < vh / 2) { placement = "dock-bottom"; top = vh - cardH - M; }
+    else { placement = "dock-top"; top = M; }
+  }
+  const showArrow = !!rect && (placement === "below" || placement === "above");
+  const arrowLeft = rect ? Math.max(18, Math.min(rect.left + rect.width / 2 - left - 9, cardW - 36)) : 0;
+  const isLast = currentIndex >= list.length - 1;
+
+  return (
+    <div className={`tour-root ${dark ? "dark" : ""}`} role="dialog" aria-modal="true" aria-label="Guided tour">
+      {spot && <div className="tour-spot" style={{ left: spot.x, top: spot.y, width: spot.w, height: spot.h }} />}
+      <div className="tour-card" ref={cardRef} style={{ left, top }}>
+        {showArrow && <span className={`tour-arrow ${placement}`} style={{ left: arrowLeft }} />}
+        <div className="tour-step-count">Step {currentIndex + 1} of {list.length}</div>
+        <h3>{step.title}</h3>
+        <p>{step.text}</p>
+        <div className="tour-dots">{list.map(s => <i key={s.target} className={s.target === currentKey ? "on" : ""} />)}</div>
+        <div className="tour-actions">
+          <button className="tour-skip" onClick={onSkip}>Skip tour</button>
+          <span className="tour-spacer" />
+          {currentIndex > 0 && <button className="tour-back" onClick={goBack}>Back</button>}
+          <button className="tour-next" onClick={goNext}>{isLast ? "Start using Raseed" : "Next"}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const [bills, setBills] = useState([]);
   const [query, setQuery] = useState("");
@@ -427,6 +623,7 @@ function App() {
   const [profileForm, setProfileForm] = useState({ name: "", purpose: "Personal bills", age: "" });
   const [profileError, setProfileError] = useState("");
   const [profileSaving, setProfileSaving] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const guest = !!auth && auth.auth_configured && !auth.connected;
   const guestRef = React.useRef(false);
   guestRef.current = guest;
@@ -710,6 +907,37 @@ function App() {
     if (label === "Reminders") { setFilter("Expiring Soon"); loadReminders(); }
   }
 
+  // Guided tour: offered once per signed-in owner (remembered in
+  // this browser, keyed by their email), right after the first-time
+  // profile questions are done; after that it only runs when they
+  // ask for it from Settings ("Replay tour" — works even when the
+  // flag below is already set).
+  const tourStorageKey = auth?.email ? `raseed_tour_done:${auth.email}` : null;
+  function tourAlreadyDone() {
+    if (!tourStorageKey) return true; // no identity to key on — never auto-start
+    try { return !!localStorage.getItem(tourStorageKey); } catch { return true; }
+  }
+  function markTourDone() {
+    if (!tourStorageKey) return;
+    try { localStorage.setItem(tourStorageKey, "1"); } catch { /* private mode */ }
+  }
+  function startTour() {
+    setUploadOpen(false);
+    setSelectedBill(null);
+    setSpendingOpen(false);
+    navigate("Home");
+    setTourOpen(true);
+  }
+  function endTour() { markTourDone(); setTourOpen(false); }
+
+  useEffect(() => {
+    if (!auth?.connected || !auth.profile_complete) return;
+    if (tourOpen || tourAlreadyDone()) return;
+    const t = setTimeout(() => { navigate("Home"); setTourOpen(true); }, 700);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth?.connected, auth?.profile_complete, auth?.email]);
+
   async function uploadFile(file, form) {
     const body = new FormData();
     body.append("file", file);
@@ -849,7 +1077,7 @@ function App() {
         <div className="brand-caption">YOUR PERSONAL BILL VAULT</div>
         <nav className="side-nav">
           {NAV.map(([Icon, label]) => (
-            <button key={label} className={`nav-item ${activeNav === label ? "selected" : ""}`} onClick={() => navigate(label)}>
+            <button key={label} data-tour={TOUR_NAV_TARGETS[label]} className={`nav-item ${activeNav === label ? "selected" : ""}`} onClick={() => navigate(label)}>
               <Icon size={19} /><span>{label}</span>
             </button>
           ))}
@@ -863,7 +1091,7 @@ function App() {
       <main className="main-area">
         <header className="topbar">
           <div className="search-wrap">
-            <div className="searchbox"><Search size={19} /><input value={query} onChange={e => setQuery(e.target.value)} onFocus={() => setSearchFocus(true)} onBlur={() => setTimeout(() => setSearchFocus(false), 150)} onKeyDown={e => { if (e.key === "Escape") setSearchFocus(false); }} placeholder="Search bills, products or brands..." />
+            <div className="searchbox" data-tour="search"><Search size={19} /><input value={query} onChange={e => setQuery(e.target.value)} onFocus={() => setSearchFocus(true)} onBlur={() => setTimeout(() => setSearchFocus(false), 150)} onKeyDown={e => { if (e.key === "Escape") setSearchFocus(false); }} placeholder="Search bills, products or brands..." />
               {query && <button aria-label="Clear search" onClick={() => setQuery("")}><X size={16} /></button>}
             </div>
             {searchFocus && query.trim() && (
@@ -880,8 +1108,8 @@ function App() {
           </div>
           <div className="top-actions">
             {auth && !guest && gmailStatus !== null && (gmailStatus.connected
-              ? <button className="sync-gmail-btn" onClick={syncGmail} disabled={gmailImporting}><span className="gmail-logo-circle"><img src={GMAIL_LOGO} alt="Gmail" /></span>{gmailImporting ? "Syncing…" : "Sync Gmail"}</button>
-              : <a className="sync-gmail-btn" href={`${API}/api/auth/gmail/connect`}><span className="gmail-logo-circle"><img src={GMAIL_LOGO} alt="Gmail" /></span>Connect Gmail</a>)}
+              ? <button className="sync-gmail-btn" data-tour="sync" onClick={syncGmail} disabled={gmailImporting}><span className="gmail-logo-circle"><img src={GMAIL_LOGO} alt="Gmail" /></span>{gmailImporting ? "Syncing…" : "Sync Gmail"}</button>
+              : <a className="sync-gmail-btn" data-tour="sync" href={`${API}/api/auth/gmail/connect`}><span className="gmail-logo-circle"><img src={GMAIL_LOGO} alt="Gmail" /></span>Connect Gmail</a>)}
             <button className="icon-button" title="Warranty reminders" onClick={() => navigate("Reminders")}><Bell size={20} />{remindersEnabled && reminderDue > 0 && <i />}</button>
             {auth === null
               ? <span style={{ display: "inline-block", width: 118, height: 40 }} />
@@ -918,7 +1146,7 @@ function App() {
                 <div className="hero-art"><div className="hero-phone"><span className="hero-phone-logo"><ClipboardList size={22} /></span><b>रसीद</b><span className="hero-check">✓</span></div></div>
               </section>
 
-              <section className="summary-grid" aria-label="Your bill summary">
+              <section className="summary-grid" data-tour="stats" aria-label="Your bill summary">
                 <div className="summary-card"><span className="stat-tile" style={{ background: "#efeaff" }}>📄</span><div><small>Total Bills</small><b>{counts.all}</b><span>saved in your vault</span></div></div>
                 <div className="summary-card"><span className="stat-tile" style={{ background: "#ffe4ec" }}>👛</span><div><small>Total Spent</small><b>{money(counts.totalSpent || null)}</b><span>across {counts.all} bills</span></div></div>
                 <div className="summary-card"><span className="stat-tile" style={{ background: "#dcfce7" }}>🛡️</span><div><small>Active Warranties</small><b>{counts.active}</b><span>currently covered</span></div></div>
@@ -945,8 +1173,8 @@ function App() {
             <div className="home-right">
               {guest
                 ? <section className="upload-card"><span className="upload-cam">📷</span><b>Scan / Upload Bill</b><span>Login first — your bills are saved to your own vault.</span></section>
-                : <button className="upload-card" onClick={() => setUploadOpen(true)}><span className="upload-cam">📷</span><b>Scan / Upload Bill</b><span>Drag &amp; drop or click to upload</span><small>Supports images, PDFs and screenshots</small></button>}
-              <section className="panel rail-card">
+                : <button className="upload-card" data-tour="upload" onClick={() => setUploadOpen(true)}><span className="upload-cam">📷</span><b>Scan / Upload Bill</b><span>Drag &amp; drop or click to upload</span><small>Supports images, PDFs and screenshots</small></button>}
+              <section className="panel rail-card" data-tour="warranty-reminders">
                 <div className="panel-heading"><div><h2>Warranty Reminders</h2></div><button className="text-button view-all" onClick={() => navigate("Reminders")}>View all</button></div>
                 {warrantyBills.length === 0 ? <p className="rail-empty">No warranties yet — bills with a warranty will show here with their days left.</p>
                   : warrantyBills.map(bill => { const left = daysLeft(bill.warranty_end); return (
@@ -972,6 +1200,7 @@ function App() {
             <div className="panel-heading"><div><h2>Preferences</h2><p>Simple controls for your Raseed workspace.</p></div></div>
             <div className="setting-row"><div className="setting-symbol"><Bell size={19} /></div><div className="setting-copy"><b>Warranty reminders</b><span>Show bills whose warranty is expiring soon.</span></div><button className={`toggle ${remindersEnabled ? "on" : ""}`} onClick={() => { setRemindersEnabled(v => !v); setNotice(`Warranty reminders ${remindersEnabled ? "paused" : "enabled"}.`); }} aria-label="Toggle reminders"><span /></button></div>
             <div className="setting-row"><div className="setting-symbol"><Moon size={19} /></div><div className="setting-copy"><b>Appearance</b><span>Switch between light and dark themes.</span></div><button className="soft-button" onClick={() => { const next = !dark; setDark(next); try { localStorage.setItem("raseed_dark", next ? "1" : "0"); } catch { /* storage unavailable */ } }}>{dark ? <Sun size={16} /> : <Moon size={16} />}{dark ? "Light mode" : "Dark mode"}</button></div>
+            <div className="setting-row"><div className="setting-symbol"><Sparkles size={19} /></div><div className="setting-copy"><b>Guided tour</b><span>Replay the quick walkthrough — search, Gmail sync, uploads, warranties and reminders, one step at a time.</span></div><button className="soft-button" onClick={startTour}>Replay tour</button></div>
             <div className="setting-row"><div className="setting-symbol"><ShieldCheck size={19} /></div><div className="setting-copy"><b>File storage</b><span>Uploads are sent to your backend; Cloudinary credentials stay server-side.</span></div></div>
             {auth?.connected && (
               <div className="setting-row"><div className="setting-symbol"><Mail size={19} /></div><div className="setting-copy"><b>Gmail import</b><span>{gmailStatus?.connected ? `Connected (${gmailStatus.email}) — import invoice emails into your vault.` : "Connect Gmail to import invoice emails automatically."}</span></div>{gmailStatus?.connected ? <><button className="soft-button" onClick={syncGmail} disabled={gmailImporting}>{gmailImporting ? "Scanning…" : "Import bills"}</button><button className="soft-button" onClick={disconnectGmail} disabled={gmailImporting}>Disconnect</button></> : <a className="soft-button" href={`${API}/api/auth/gmail/connect`}>Connect Gmail</a>}</div>
@@ -1069,6 +1298,7 @@ function App() {
           </div>
         </div>
       )}
+      {tourOpen && <GuidedTour steps={TOUR_STEPS} dark={dark} onFinish={endTour} onSkip={endTour} onAbort={() => setTourOpen(false)} />}
       {uploadOpen && <UploadModal onClose={() => setUploadOpen(false)} onUpload={uploadFile} />}
       {selectedBill && <BillModal bill={selectedBill} onClose={() => setSelectedBill(null)} onDelete={removeBill} onSave={updateBill} />}
       {spendingOpen && <div className="modal-backdrop" onMouseDown={e => e.target === e.currentTarget && setSpendingOpen(false)}><div className="modal spending-modal">
