@@ -97,6 +97,18 @@ How it works:
 
 While the OAuth app is unverified, Google limits the Gmail scope to accounts listed as test users in the Google Cloud console — add your account there during development.
 
+## Warranty reminders
+
+Reminders are durable: they are rows in a `warranty_reminders` SQLite table (implemented in `backend/app/warranty_reminders.py`), not something computed on the fly or held in memory, so they survive restarts and can be dismissed.
+
+How they work:
+
+1. For every bill with a warranty end date (lifetime warranties excluded), a reminder becomes due 30, 7, 1 and 0 days before that date. A `UNIQUE(bill_id, threshold_days)` constraint makes generation idempotent — running it again never creates duplicates.
+2. Generation runs lazily whenever a signed-in owner calls `GET /api/reminders` (which returns their undismissed reminders with product, seller, warranty end date and days left), and for all owners at once via `POST /api/reminders/run`.
+3. There is deliberately **no in-process timer/scheduler**. A managed/external scheduler — e.g. a Render Cron Job — should call `POST /api/reminders/run` once a day. If `REMINDERS_CRON_SECRET` is set (see `backend/.env.example`), the call must send it in the `X-Cron-Secret` header; if it is unset, only a signed-in owner can trigger a run.
+4. In the app, the Reminders view lists the persisted reminders with a **Dismiss** button per reminder (`POST /api/reminders/{id}/dismiss`), and the bell badge reflects the undismissed due count.
+5. Email and push notifications are **not** included yet — no mail-sending credentials are configured. Adding a delivery channel is a future step.
+
 ## Automatic SMS import (Android only)
 Implement as a separate Android app/module (Kotlin/Flutter/React Native) with explicit permission and a clear opt-in. Filter locally first and only send likely bill/transaction messages to the backend. The web dashboard can display the resulting records, but it cannot read SMS itself.
 
@@ -107,5 +119,5 @@ Implement as a separate Android app/module (Kotlin/Flutter/React Native) with ex
 - Add user review/edit screens for extracted fields.
 - Add deduplication, audit logs, retention/deletion controls, and tests.
 - Configure Cloudinary folders, upload limits, allowed formats, and access policy.
-- Use a durable scheduler (e.g. Celery/Redis or managed jobs) for warranty reminders; don't rely on an in-process timer.
+- Warranty reminders are built (persisted in the database, generated lazily and via a daily external cron call — see *Warranty reminders* above; no in-process timer). Before a real launch, add an email/push delivery channel for them and consider a production-grade scheduler (e.g. Celery/Redis) if the app outgrows the cron call.
 - Add HTTPS and production secrets management.

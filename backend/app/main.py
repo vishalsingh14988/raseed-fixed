@@ -186,6 +186,10 @@ from .gmail_import import router as gmail_router
 
 app.include_router(gmail_router)
 
+from .warranty_reminders import router as warranty_router
+
+app.include_router(warranty_router)
+
 # --------------------------------------------------
 
 # DATABASE
