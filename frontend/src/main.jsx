@@ -643,8 +643,11 @@ function App() {
     return () => { document.body.style.overflow = prev; };
   }, [selectedBill, uploadOpen, profilePopupOpen, spendingOpen]);
 
-  async function loadBills() {
-    setLoading(true);
+  async function loadBills({ quiet = false } = {}) {
+    // quiet = a background refresh (the 5-minute auto-import poll
+    // further down): no spinner flash, and if it fails the bills
+    // already on screen stay instead of an error banner.
+    if (!quiet) setLoading(true);
     try {
       const params = new URLSearchParams({ q: query, status: filter });
       const res = await apiFetch(`/api/bills?${params}`);
@@ -661,8 +664,8 @@ function App() {
         if (allRes.ok && Array.isArray(allData)) setSummaryBills(allData);
       } catch { /* summary is best-effort */ }
     } catch (e) {
-      setError(`${e.message}. Check that the backend is running and its URL is correct.`);
-    } finally { setLoading(false); }
+      if (!quiet) setError(`${e.message}. Check that the backend is running and its URL is correct.`);
+    } finally { if (!quiet) setLoading(false); }
   }
 
   useEffect(() => {
@@ -893,6 +896,33 @@ function App() {
     // Persisted warranty reminders drive the bell badge and the
     // Reminders view; best-effort, with the computed counts as fallback.
     loadReminders();
+  }, [auth?.connected]);
+
+  // Automatic import, app side: the server cron imports new bill
+  // emails every ~15 minutes; while the app is open and signed in,
+  // quietly refetch bills + reminders every 5 minutes (visible tab
+  // only) so those bills appear on their own — no manual refresh,
+  // no spinner. The loader ref keeps the interval pointed at the
+  // latest loadBills/loadReminders (they close over the current
+  // search text and filter), and the busy ref stops two refreshes
+  // from overlapping.
+  const bgRefreshRef = React.useRef(false);
+  const bgLoadersRef = React.useRef({});
+  bgLoadersRef.current = { loadBills, loadReminders };
+  useEffect(() => {
+    if (!auth?.connected) return;
+    async function refreshInBackground() {
+      if (document.visibilityState !== "visible") return;
+      if (bgRefreshRef.current) return;
+      bgRefreshRef.current = true;
+      try {
+        await bgLoadersRef.current.loadBills({ quiet: true });
+        await bgLoadersRef.current.loadReminders();
+      } catch { /* background refresh is best-effort */ }
+      finally { bgRefreshRef.current = false; }
+    }
+    const timer = setInterval(refreshInBackground, 5 * 60 * 1000);
+    return () => clearInterval(timer);
   }, [auth?.connected]);
 
   useEffect(() => {
