@@ -846,6 +846,24 @@ def init_db():
 
         """)
 
+        # Email + password accounts store their password hash here.
+
+        # Accounts created through Google sign-in keep it NULL, which
+
+        # is also how the sign-up endpoint recognises them.
+
+        user_columns = _table_columns(conn, "users")
+
+        if "password_hash" not in user_columns:
+
+            conn.execute("""
+
+                ALTER TABLE users
+
+                ADD COLUMN password_hash TEXT
+
+            """)
+
         # Prevent the same Gmail attachment from being imported twice.
 
         conn.execute("""
@@ -3392,6 +3410,274 @@ def auth_logout(request: Request):
     request.session.clear()
 
     return {"ok": True}
+
+# --------------------------------------------------
+
+# EMAIL + PASSWORD ACCOUNTS
+
+#
+
+# Google sign-in stays exactly as it is; these endpoints are a
+
+# second door into the same house. A successful sign-up or login
+
+# establishes precisely the session Google sign-in does — the
+
+# session cookie plus the signed login token — and answers with
+
+# the /api/auth/me shape plus that token, so after either door
+
+# the website cannot tell the two apart.
+
+# --------------------------------------------------
+
+PASSWORD_HASH_ITERATIONS = 260000
+
+def _hash_password(password: str) -> str:
+
+    """Hash a password with PBKDF2-HMAC-SHA256 (stdlib only).
+
+    Stored self-describing, so the iteration count can rise
+
+    later without invalidating existing hashes:
+
+    pbkdf2_sha256$<iterations>$<salt hex>$<hash hex>."""
+
+    salt = os.urandom(16)
+
+    digest = hashlib.pbkdf2_hmac(
+
+        "sha256", password.encode("utf-8"), salt, PASSWORD_HASH_ITERATIONS
+
+    )
+
+    return "pbkdf2_sha256${}${}${}".format(
+
+        PASSWORD_HASH_ITERATIONS, salt.hex(), digest.hex()
+
+    )
+
+def _verify_password(password: str, stored: str) -> bool:
+
+    try:
+
+        scheme, iterations, salt_hex, hash_hex = stored.split("$")
+
+        if scheme != "pbkdf2_sha256":
+
+            return False
+
+        digest = hashlib.pbkdf2_hmac(
+
+            "sha256",
+
+            password.encode("utf-8"),
+
+            bytes.fromhex(salt_hex),
+
+            int(iterations),
+
+        )
+
+        return hmac.compare_digest(digest.hex(), hash_hex)
+
+    except Exception:
+
+        return False
+
+def _auth_answer(request: Request, email: str) -> dict:
+
+    """Establish the session and answer like /api/auth/me, plus
+
+    the login token — the same pair Google sign-in hands over."""
+
+    request.session["owner_email"] = email
+
+    profile = get_user_profile(email)
+
+    return {
+
+        "token": issue_login_token(email),
+
+        "connected": True,
+
+        "email": email,
+
+        "auth_configured": google_oauth_configured(),
+
+        "profile": profile,
+
+        "profile_complete": profile_complete(profile),
+
+    }
+
+class PasswordSignup(BaseModel):
+
+    name: str
+
+    email: str
+
+    password: str
+
+class PasswordLogin(BaseModel):
+
+    email: str
+
+    password: str
+
+@app.post("/api/auth/signup")
+
+def password_signup(payload: PasswordSignup, request: Request):
+
+    name = payload.name.strip()
+
+    email = payload.email.strip().lower()
+
+    if not name:
+
+        raise HTTPException(
+
+            status_code=400,
+
+            detail="Please tell us your name.",
+
+        )
+
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+
+        raise HTTPException(
+
+            status_code=400,
+
+            detail="Please enter a valid email address.",
+
+        )
+
+    if len(payload.password) < 8:
+
+        raise HTTPException(
+
+            status_code=400,
+
+            detail="Your password needs at least 8 characters.",
+
+        )
+
+    with db() as conn:
+
+        row = conn.execute(
+
+            "SELECT password_hash FROM users WHERE email=?",
+
+            (email,),
+
+        ).fetchone()
+
+        if row:
+
+            if row["password_hash"]:
+
+                raise HTTPException(
+
+                    status_code=400,
+
+                    detail="An account with this email already exists. Please log in instead.",
+
+                )
+
+            raise HTTPException(
+
+                status_code=400,
+
+                detail="This email is registered with Google sign-in. Please continue with Google.",
+
+            )
+
+        try:
+
+            conn.execute(
+
+                """
+
+                INSERT INTO users (email, name, created_at, password_hash)
+
+                VALUES (?, ?, ?, ?)
+
+                """,
+
+                (
+
+                    email,
+
+                    name,
+
+                    datetime.utcnow().isoformat(timespec="seconds"),
+
+                    _hash_password(payload.password),
+
+                ),
+
+            )
+
+        except sqlite3.IntegrityError:
+
+            # The Postgres layer re-raises its integrity errors as
+
+            # sqlite3.IntegrityError, so this one catch covers both.
+
+            raise HTTPException(
+
+                status_code=400,
+
+                detail="An account with this email already exists. Please log in instead.",
+
+            )
+
+    return _auth_answer(request, email)
+
+@app.post("/api/auth/login")
+
+def password_login(payload: PasswordLogin, request: Request):
+
+    email = payload.email.strip().lower()
+
+    with db() as conn:
+
+        row = conn.execute(
+
+            "SELECT password_hash FROM users WHERE email=?",
+
+            (email,),
+
+        ).fetchone()
+
+    # One answer for every failure — an unknown email, a
+
+    # Google-only account and a wrong password must be
+
+    # indistinguishable, so login never reveals which emails
+
+    # are registered or how they signed up.
+
+    if (
+
+        not row
+
+        or not row["password_hash"]
+
+        or not _verify_password(payload.password, row["password_hash"])
+
+    ):
+
+        raise HTTPException(
+
+            status_code=401,
+
+            detail="Invalid email or password.",
+
+        )
+
+    return _auth_answer(request, email)
 
 @app.get("/api/gmail/status")
 
