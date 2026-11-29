@@ -1215,3 +1215,75 @@ button.upload-card:hover{background:#f0fdf7}
 .login-side{padding:26px 16px 42px;align-items:flex-start}
 .login-card{padding:30px 24px;border-radius:24px}
 }
+.login-back{align-self:flex-start;background:none;border:0;color:#64748b;font-size:13px;font-weight:600;cursor:pointer;padding:0;margin-bottom:16px;font-family:'Plus Jakarta Sans',sans-serif}
+.login-back:hover{color:#0c4a42}
+
+/* ============================================================
+   LANDING PAGE — the public first screen for signed-out
+   visitors (login-first flow, step 1: landing → login →
+   dashboard). Appended last so it wins the cascade; stands
+   alone like the splash/login styles above.
+   ============================================================ */
+html{scroll-behavior:smooth}
+.landing-page{min-height:100vh;background:#f8fafc;color:#0b1c30;font-family:'Plus Jakarta Sans',sans-serif;display:flex;flex-direction:column}
+.landing-nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:28px;padding:16px 40px;background:rgba(248,250,252,.88);backdrop-filter:blur(16px);border-bottom:1px solid #eef2f6}
+.landing-nav .brand{padding:0}
+.landing-nav .brand-name{color:#0c4a42}
+.landing-brand-word{font-size:19px;font-weight:800;letter-spacing:-.02em;color:#0b1c30}
+.landing-links{display:flex;gap:26px;margin-left:12px}
+.landing-links a{color:#334155;font-size:14px;font-weight:600;text-decoration:none}
+.landing-links a:hover{color:#0c4a42}
+.landing-nav-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
+.landing-login-btn{background:transparent;border:1px solid #e2e8f0;color:#0c4a42;border-radius:999px;min-height:44px;padding:8px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif}
+.landing-login-btn:hover{background:#f1f5f9}
+.landing-nav .landing-cta{min-height:44px;padding:8px 20px}
+.landing-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;max-width:1180px;width:100%;margin:0 auto;padding:72px 40px 56px;box-sizing:border-box}
+.landing-copy h1{font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1.06;color:#0b1c30;margin:14px 0 18px}
+.landing-copy p{color:#64748b;font-size:17px;line-height:1.65;max-width:480px;margin:0}
+.landing-hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.landing-alt{min-height:52px;padding:10px 24px;font-size:14px}
+.landing-assure{display:block;margin-top:18px;color:#94a3b8;font-size:12.5px;font-weight:600}
+.landing-visual{position:relative;display:flex;justify-content:center;padding:18px 0}
+.landing-visual .hero-phone{width:158px;height:284px;border-radius:30px;padding-top:30px;gap:10px}
+.landing-visual .hero-phone-logo{width:52px;height:52px;border-radius:14px}
+.landing-visual .hero-phone b{color:#ffffff;font-size:19px}
+.landing-visual .hero-check{left:-26px;bottom:26px;width:48px;height:48px;font-size:22px}
+.landing-chip{position:absolute;display:flex;align-items:center;gap:10px;background:#ffffff;border:1px solid #eef2f6;border-radius:16px;box-shadow:0 12px 32px -4px rgba(12,74,66,.12);padding:11px 14px;color:#059669}
+.landing-chip b{display:block;font-size:12.5px;color:#0b1c30}
+.landing-chip small{display:block;font-size:11px;color:#64748b;margin-top:1px}
+.landing-chip-a{top:34px;right:2%}
+.landing-chip-b{bottom:30px;left:0;color:#0c4a42}
+.landing-features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1180px;width:100%;margin:0 auto;padding:26px 40px;box-sizing:border-box;scroll-margin-top:90px}
+.landing-feature-card{background:#ffffff;border:1px solid #eef2f6;border-radius:24px;box-shadow:0 4px 20px -2px rgba(12,74,66,.04);padding:26px}
+.landing-feature-card b{display:block;font-size:16px;color:#0b1c30;margin:16px 0 8px}
+.landing-feature-card p{color:#64748b;font-size:13.5px;line-height:1.65;margin:0}
+.landing-how{max-width:1180px;width:100%;margin:0 auto;padding:44px 40px 10px;text-align:center;box-sizing:border-box;scroll-margin-top:90px}
+.landing-how h2{font-size:30px;font-weight:800;letter-spacing:-.02em;color:#0b1c30;margin:0 0 28px}
+.landing-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:left}
+.landing-step{background:#ffffff;border:1px solid #eef2f6;border-radius:24px;padding:24px 26px}
+.landing-step-num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#0c4a42;color:#ffffff;font-weight:800;font-size:15px;margin-bottom:14px}
+.landing-step b{display:block;font-size:15px;color:#0b1c30;margin-bottom:6px}
+.landing-step p{color:#64748b;font-size:13.5px;line-height:1.6;margin:0}
+.landing-footer{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:10px;padding:34px 20px 30px;color:#94a3b8;font-size:12.5px;font-weight:600}
+.landing-foot-mark{width:30px;height:30px;border-radius:9px}
+.landing-page.dark{background:#071e1b;color:#e6f4ea}
+.landing-page.dark .landing-nav{background:rgba(7,30,27,.88);border-color:#1d423c}
+.landing-page.dark .landing-nav .brand-name{color:#e6f4ea}
+.landing-page.dark .landing-brand-word{color:#f2f7f4}
+.landing-page.dark .landing-links a{color:#c9d8d2}
+.landing-page.dark .landing-login-btn{border-color:#1d423c;color:#7ee8c7}
+.landing-page.dark .landing-login-btn:hover{background:#10332d}
+.landing-page.dark .landing-copy h1,.landing-page.dark .landing-how h2,.landing-page.dark .landing-feature-card b,.landing-page.dark .landing-step b,.landing-page.dark .landing-chip b{color:#f2f7f4}
+.landing-page.dark .landing-copy p,.landing-page.dark .landing-feature-card p,.landing-page.dark .landing-step p,.landing-page.dark .landing-chip small{color:#94a3b8}
+.landing-page.dark .landing-feature-card,.landing-page.dark .landing-step,.landing-page.dark .landing-chip{background:#0d2b27;border-color:#1d423c}
+@media(max-width:900px){
+.landing-nav{padding:14px 18px;gap:16px}
+.landing-links{display:none}
+.landing-hero{grid-template-columns:1fr;padding:44px 22px 30px;text-align:center}
+.landing-copy p{margin:0 auto}
+.landing-hero-actions{justify-content:center}
+.landing-visual{margin-top:8px}
+.landing-features{grid-template-columns:1fr;padding:16px 22px}
+.landing-how{padding:34px 22px 4px}
+.landing-steps{grid-template-columns:1fr}
+}

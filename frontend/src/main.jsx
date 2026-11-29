@@ -214,11 +214,12 @@ function SplashScreen({ dark }) {
   );
 }
 
-// The standalone login page — the only screen a signed-out visitor
-// gets. Sign-in is Google, the backend's one auth method: for a
-// first-time visitor the same button creates the account, and the
+// The standalone login page, reached from the landing page.
+// Sign-in is Google, the backend's one auth method, so "login" and
+// "signup" are the same button — the mode only changes the words:
+// for a first-time visitor the button creates the account, and the
 // quick profile questions then run inside the app as before.
-function LoginPage({ authError, dark }) {
+function LoginPage({ authError, dark, mode, onBack }) {
   return (
     <div className={`login-page ${dark ? "dark" : ""}`}>
       <section className="login-brand-panel">
@@ -238,14 +239,101 @@ function LoginPage({ authError, dark }) {
       </section>
       <section className="login-side">
         <div className="login-card">
-          <h2>Welcome to Raseed</h2>
-          <p className="login-card-copy">Login to open your vault. Your bills stay private to your account — nothing is shared.</p>
+          {onBack && <button className="login-back" onClick={onBack}>← Back to home</button>}
+          <h2>{mode === "signup" ? "Create your account" : "Welcome back"}</h2>
+          <p className="login-card-copy">{mode === "signup"
+            ? "Sign up with Google to start your own bill vault — it takes a few seconds, and your bills stay private to your account."
+            : "Login to open your vault. Your bills stay private to your account — nothing is shared."}</p>
           {authError && <div className="error-box">{authError}</div>}
           <a className="google-button" href={`${API}/api/auth/google`}><GoogleIcon /> Continue with Google</a>
-          <p className="login-note">New to Raseed? Continuing with Google creates your account automatically — then three quick questions set up your vault.</p>
+          <p className="login-note">{mode === "signup"
+            ? "Already have an account? Continue with the same Google account and you will land straight in your vault."
+            : "New to Raseed? Continuing with Google creates your account automatically — then three quick questions set up your vault."}</p>
           <div className="login-card-foot">रसीद <span>•</span> HAR BILL SAMBHAAL KE</div>
         </div>
       </section>
+    </div>
+  );
+}
+
+// The public landing page — the first screen a signed-out visitor
+// sees, like any usual website. It only explains Raseed and routes
+// onwards: Login opens the login page, Get Started opens it in
+// sign-up mode. Signed-in users never see it; they go straight to
+// the dashboard. The visual is pure CSS — the same phone mock the
+// dashboard hero uses, with two floating status chips.
+function LandingPage({ dark, onLogin, onSignup }) {
+  return (
+    <div className={`landing-page ${dark ? "dark" : ""}`}>
+      <header className="landing-nav">
+        <div className="brand">
+          <span className="brand-mark"><ClipboardList size={25} strokeWidth={2.1} /></span>
+          <span className="brand-name">रसीद</span>
+          <span className="landing-brand-word">Raseed</span>
+        </div>
+        <nav className="landing-links">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How it works</a>
+        </nav>
+        <div className="landing-nav-actions">
+          <button className="landing-login-btn" onClick={onLogin}>Login</button>
+          <button className="primary-button landing-cta" onClick={onSignup}>Get Started</button>
+        </div>
+      </header>
+
+      <section className="landing-hero">
+        <div className="landing-copy">
+          <div className="eyebrow">YOUR PERSONAL BILL VAULT</div>
+          <h1>Every bill. Every warranty. One vault.</h1>
+          <p>Raseed keeps your receipts safe, tracks every warranty, and reminds you before coverage ends — automatically.</p>
+          <div className="landing-hero-actions">
+            <button className="primary-button" onClick={onSignup}>Get Started Free</button>
+            <button className="secondary-button landing-alt" onClick={onLogin}>I already have an account</button>
+          </div>
+          <span className="landing-assure">Free to use · Sign in with Google · Your bills stay private</span>
+        </div>
+        <div className="landing-visual" aria-hidden="true">
+          <div className="hero-phone">
+            <span className="hero-phone-logo"><ClipboardList size={26} /></span>
+            <b>रसीद</b>
+            <span className="hero-check">✓</span>
+          </div>
+          <div className="landing-chip landing-chip-a"><ShieldCheck size={15} /><span><b>Warranty active</b><small>214 days left</small></span></div>
+          <div className="landing-chip landing-chip-b"><Check size={15} /><span><b>Bill saved</b><small>Headphones · ₹2,499</small></span></div>
+        </div>
+      </section>
+
+      <section className="landing-features" id="features">
+        <div className="landing-feature-card">
+          <span className="login-feature-icon"><Camera size={20} /></span>
+          <b>Smart Bill Storage</b>
+          <p>Snap or upload any receipt — OCR reads the product, seller, date and amount, and files it away for you.</p>
+        </div>
+        <div className="landing-feature-card">
+          <span className="login-feature-icon"><ShieldCheck size={20} /></span>
+          <b>Warranty Tracking</b>
+          <p>A live countdown on every warranty, with reminders 30, 7 and 1 day before it ends — never after.</p>
+        </div>
+        <div className="landing-feature-card">
+          <span className="login-feature-icon"><Mail size={20} /></span>
+          <b>Gmail Auto-Import</b>
+          <p>Connect Gmail once and invoice emails are saved straight into your vault, automatically.</p>
+        </div>
+      </section>
+
+      <section className="landing-how" id="how-it-works">
+        <h2>How it works</h2>
+        <div className="landing-steps">
+          <div className="landing-step"><span className="landing-step-num">1</span><b>Upload or connect Gmail</b><p>Add bills by photo or PDF, or let your inbox do it for you.</p></div>
+          <div className="landing-step"><span className="landing-step-num">2</span><b>We extract &amp; track</b><p>Details and warranty dates are pulled out, organised and counted down.</p></div>
+          <div className="landing-step"><span className="landing-step-num">3</span><b>Get reminded in time</b><p>Warnings land before a warranty expires — while you can still use it.</p></div>
+        </div>
+      </section>
+
+      <footer className="landing-footer">
+        <span className="brand-mark landing-foot-mark"><ClipboardList size={17} strokeWidth={2.1} /></span>
+        <span>रसीद · Raseed — your bills, in one safe place.</span>
+      </footer>
     </div>
   );
 }
@@ -277,6 +365,7 @@ function App() {
   const [gmailResult, setGmailResult] = useState("");
   const [summaryBills, setSummaryBills] = useState([]);
   const [auth, setAuth] = useState(() => readAuthCache()); // null = first visit, still checking sign-in
+  const [authView, setAuthView] = useState("landing"); // signed-out screen: "landing" | "login" | "signup"
   const [profileForm, setProfileForm] = useState({ name: "", purpose: "Personal bills", age: "" });
   const [profileError, setProfileError] = useState("");
   const [profileSaving, setProfileSaving] = useState(false);
@@ -666,12 +755,20 @@ function App() {
     activeNav === "Reminders" ? "Bills with warranties that need a little attention." : "Make Raseed work the way you like.";
 
   // Login-first: until the sign-in check answers, show only the
-  // branded splash; a signed-out visitor gets the standalone login
-  // page, never the dashboard shell. (When Google sign-in is not
-  // configured on the backend at all, `guest` stays false and the
-  // app keeps its local single-user behaviour, exactly as before.)
+  // branded splash; a signed-out visitor gets the public landing
+  // page, and from there the login page — never the dashboard
+  // shell. (When Google sign-in is not configured on the backend
+  // at all, `guest` stays false and the app keeps its local
+  // single-user behaviour, exactly as before.)
   if (auth === null) return <SplashScreen dark={dark} />;
-  if (guest) return <LoginPage authError={gmailError} dark={dark} />;
+  if (guest) {
+    // A failed Google sign-in returns here carrying an error
+    // message — go straight to the login page so it has context.
+    if (authView === "landing" && !gmailError) {
+      return <LandingPage dark={dark} onLogin={() => setAuthView("login")} onSignup={() => setAuthView("signup")} />;
+    }
+    return <LoginPage mode={authView === "signup" ? "signup" : "login"} authError={gmailError} dark={dark} onBack={() => setAuthView("landing")} />;
+  }
 
   return (
     <div className={`app-shell ${dark ? "dark" : ""}`}>
