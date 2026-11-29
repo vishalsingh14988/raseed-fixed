@@ -1,0 +1,38 @@
+name: Automatic Gmail import
+
+# POSTs the backend's auto-scan endpoint every 15 minutes so new
+# bill/payment emails are imported for every connected user
+# without anyone pressing Sync Gmail. The app deliberately has no
+# in-process scheduler; this workflow is the trigger. Scans are
+# idempotent (per-account source keys dedupe repeats), and the
+# manual Sync button keeps working alongside.
+#
+# Setup: the endpoint reuses the reminders cron secret - the
+# same REMINDERS_CRON_SECRET value must exist in both places:
+#   - Render backend env:  REMINDERS_CRON_SECRET=<long random value>
+#   - GitHub repo secret:  REMINDERS_CRON_SECRET=<same value>
+#     (Settings -> Secrets and variables -> Actions)
+# Until the GitHub secret exists, the job just prints a warning
+# and succeeds - it does not fail every 15 minutes.
+
+on:
+  schedule:
+    # Every 15 minutes, around the clock.
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  auto-scan-gmail:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger automatic Gmail scan for all connected users
+        env:
+          REMINDERS_CRON_SECRET: ${{ secrets.REMINDERS_CRON_SECRET }}
+        run: |
+          if [ -z "$REMINDERS_CRON_SECRET" ]; then
+            echo "::warning::REMINDERS_CRON_SECRET is not set as a GitHub Actions secret; skipping the automatic Gmail scan. See README (Automatic Gmail import) for setup."
+            exit 0
+          fi
+          curl -fsS -X POST \
+            "https://raseed-fixed.onrender.com/api/gmail/auto-scan" \
+            -H "X-Cron-Secret: $REMINDERS_CRON_SECRET"
