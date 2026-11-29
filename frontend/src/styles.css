@@ -1354,3 +1354,20 @@ html{scroll-behavior:smooth}
 .tour-root.dark .tour-next{background:#00d09c;border-color:#00d09c;color:#08322d}
 .tour-root.dark .tour-next:hover{background:#00d09c;filter:brightness(1.06)}
 @media(max-width:430px){.tour-card{padding:16px 16px 12px}.tour-card h3{font-size:16px}}
+
+/* ============================================================
+   LANGUAGE TOGGLE — EN | हिंदी switch (top bar, landing nav,
+   login page, Settings). Follows the Stitch system: pill track
+   in the muted surface colour, active side filled deep teal.
+   Appended last so it wins the cascade.
+   ============================================================ */
+.lang-toggle{display:inline-flex;align-items:center;gap:2px;background:#eef4f1;border:1px solid #dce6e0;border-radius:999px;padding:3px;flex-shrink:0}
+.lang-toggle button{border:0;background:transparent;color:#5b6b62;font:700 12px 'Plus Jakarta Sans',sans-serif;padding:6px 12px;border-radius:999px;cursor:pointer;line-height:1;white-space:nowrap}
+.lang-toggle button.on{background:#0c4a42;color:#ffffff;box-shadow:0 3px 10px rgba(12,74,66,.25)}
+.lang-toggle button:not(.on):hover{color:#0c4a42}
+.login-lang-row{display:flex;justify-content:flex-end;margin-bottom:14px}
+.app-shell.dark .lang-toggle,.landing-page.dark .lang-toggle,.login-page.dark .lang-toggle{background:#0a241f;border-color:#1d423c}
+.app-shell.dark .lang-toggle button,.landing-page.dark .lang-toggle button,.login-page.dark .lang-toggle button{color:#94a3b8}
+.app-shell.dark .lang-toggle button.on,.landing-page.dark .lang-toggle button.on,.login-page.dark .lang-toggle button.on{background:#00d09c;color:#08322d;box-shadow:none}
+.app-shell.dark .lang-toggle button:not(.on):hover,.landing-page.dark .lang-toggle button:not(.on):hover,.login-page.dark .lang-toggle button:not(.on):hover{color:#e6f4ea}
+@media(max-width:800px){.lang-toggle button{padding:5px 9px;font-size:11px}}
