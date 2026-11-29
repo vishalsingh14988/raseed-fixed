@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import {
   Bell, Check, ChevronDown, ClipboardList, FileText, Home, Search,
   ShieldCheck, Settings, Upload, Camera, X, Clock3, Trash2, ExternalLink,
-  Plus, RefreshCw, Pencil, Moon, Sun, Heart, FileCheck2, LogOut, UserRound, LogIn, Mail, Receipt, Wallet, Sparkles
+  Plus, RefreshCw, Pencil, Moon, Sun, Heart, FileCheck2, LogOut, UserRound, LogIn, Mail, Receipt, Wallet, Sparkles, Languages
 } from "lucide-react";
 import "./styles.css";
 
@@ -24,6 +24,750 @@ const TOUR_NAV_TARGETS = {
   "Reminders": "nav-reminders",
   "Settings": "nav-settings",
 };
+
+// ------------------------------------------------------------------
+// Language — English / हिंदी. Every user-visible UI string lives in
+// STRINGS and is read through t(). The choice persists in
+// localStorage ("raseed_lang", default English) and is mirrored in
+// the module-level CURRENT_LANG so components outside App (landing,
+// login, modals, the guided tour) read the same language; App owns
+// the state and changing it re-renders the whole tree, so a switch
+// is instant — no reload. Bill data (product names, sellers) and
+// values stored on the server (warranty status, category, filter
+// names) are never translated as data — only their on-screen labels
+// are, through the *Label helpers below.
+// ------------------------------------------------------------------
+const STRINGS = {
+  en: {
+    "brandCaption": "YOUR PERSONAL BILL VAULT",
+    "language": "Language",
+    "nav.home": "Home",
+    "nav.bills": "My Bills",
+    "nav.warranty": "Warranty Tracker",
+    "nav.reminders": "Reminders",
+    "nav.settings": "Settings",
+    "sidebar.noteTitle": "Never lose a bill again!",
+    "sidebar.noteSub": "You shop, we remember.",
+    "sidebar.safe": "Your bills, in one safe place",
+    "status.active": "Active",
+    "status.soon": "Expiring Soon",
+    "status.expired": "Expired",
+    "status.none": "No Warranty",
+    "filter.all": "All Documents",
+    "filter.uploaded": "Uploaded Bills",
+    "filter.mail": "Mail Bills",
+    "filter.review": "Needs Review",
+    "filter.activeWarranties": "Active Warranties",
+    "filter.noWarranty": "No Warranty",
+    "filter.expiringSoon": "Expiring Soon",
+    "filter.expired": "Expired",
+    "cat.Other": "Other",
+    "cat.Food": "Food",
+    "cat.Travel": "Travel",
+    "cat.Electronics": "Electronics",
+    "cat.Fashion": "Fashion",
+    "cat.Home & Kitchen": "Home & Kitchen",
+    "cat.Appliances": "Appliances",
+    "cat.Furniture": "Furniture",
+    "cat.Personal care": "Personal care",
+    "cat.Education": "Education",
+    "cat.Health": "Health",
+    "cat.Entertainment": "Entertainment",
+    "cat.Bills & Utilities": "Bills & Utilities",
+    "purpose.personal": "Personal bills",
+    "purpose.family": "Family bills",
+    "purpose.business": "Business / shop bills",
+    "purpose.warranties": "Tracking warranties",
+    "purpose.everything": "A bit of everything",
+    "greeting": "Good evening",
+    "greetingName": "Good evening, {name}",
+    "guest": "Guest",
+    "friend": "friend",
+    "hiUser": "Hi, {name}",
+    "logout": "Log out",
+    "tryAgain": "Try again",
+    "cancel": "Cancel",
+    "dismiss": "Dismiss",
+    "refresh": "Refresh",
+    "viewAll": "View all",
+    "purchase": "Purchase",
+    "untitledBill": "Untitled bill",
+    "sub.home": "Every purchase, safely kept in one place.",
+    "sub.bills": "Find and manage all your purchase receipts.",
+    "sub.warranty": "Know what is covered and what needs attention.",
+    "sub.reminders": "Bills with warranties that need a little attention.",
+    "sub.settings": "Make Raseed work the way you like.",
+    // Landing page
+    "landing.features": "Features",
+    "landing.how": "How it works",
+    "landing.login": "Login",
+    "getStarted": "Get Started",
+    "getStartedFree": "Get Started Free",
+    "landing.heroTitle": "Every bill. Every warranty. One vault.",
+    "landing.heroCopy": "Raseed keeps your receipts safe, tracks every warranty, and reminds you before coverage ends — automatically.",
+    "landing.haveAccount": "I already have an account",
+    "landing.assure": "Free to use · Google or email sign-in · Your bills stay private",
+    "landing.footer": "Raseed — your bills, in one safe place.",
+    "chip.warrantyActive": "Warranty active",
+    "chip.daysLeft": "{n} days left",
+    "chip.billSaved": "Bill saved",
+    "feat.storage.title": "Smart Bill Storage",
+    "feat.storage.copy": "Snap or upload any receipt — OCR reads the product, seller, date and amount, and files it away for you.",
+    "feat.warranty.title": "Warranty Tracking",
+    "feat.warranty.copy": "A live countdown on every warranty, with reminders 30, 7 and 1 day before it ends — never after.",
+    "feat.gmail.title": "Gmail Auto-Import",
+    "feat.gmail.copy": "Connect Gmail once and invoice emails are saved straight into your vault, automatically.",
+    "how.1.title": "Upload or connect Gmail",
+    "how.1.copy": "Add bills by photo or PDF, or let your inbox do it for you.",
+    "how.2.title": "We extract & track",
+    "how.2.copy": "Details and warranty dates are pulled out, organised and counted down.",
+    "how.3.title": "Get reminded in time",
+    "how.3.copy": "Warnings land before a warranty expires — while you can still use it.",
+    // Login / sign-up page
+    "login.heroTitle": "Your personal bill vault",
+    "login.tagline": "All your bills, warranties and purchases — safely kept in one smart place.",
+    "login.featStorage": "Bill storage",
+    "login.featStorageSub": "Every receipt saved, searchable and always at hand.",
+    "login.featWarranty": "Warranty tracking",
+    "login.featWarrantySub": "Know what is covered, and get reminded before it expires.",
+    "login.featGmail": "Gmail auto-import",
+    "login.featGmailSub": "Invoice emails flow into your vault automatically.",
+    "backHome": "← Back to home",
+    "signup.title": "Create your account",
+    "login.title": "Welcome back",
+    "signup.copy": "Sign up with your email to start your own bill vault — it takes a few seconds, and your bills stay private to your account.",
+    "login.copy": "Login to open your vault. Your bills stay private to your account — nothing is shared.",
+    "field.name": "Your name",
+    "field.email": "Email",
+    "field.password": "Password",
+    "password.phNew": "At least 8 characters",
+    "password.ph": "Your password",
+    "signup.busy": "Creating your account…",
+    "login.busy": "Logging in…",
+    "signup.cta": "Create account",
+    "login.cta": "Log in",
+    "or": "or",
+    "continueGoogle": "Continue with Google",
+    "signup.note": "Already have an account? Go back and tap Login. Signed up with Google before? Continue with Google — the same email is the same vault.",
+    "login.note": "New to Raseed? Go back and tap Get Started — creating your account takes a few seconds, then three quick questions set up your vault.",
+    "err.nameRequired": "Please tell us your name.",
+    "err.emailInvalid": "Please enter a valid email address.",
+    "err.passwordShort": "Your password needs at least 8 characters.",
+    "err.passwordRequired": "Please enter your password.",
+    "err.generic": "Something went wrong. Please try again.",
+    "err.serverWake": "Could not reach the server — it may be waking up. Please try again in a few seconds.",
+    // Top bar / search
+    "search.placeholder": "Search bills, products or brands...",
+    "search.clear": "Clear search",
+    "search.none": "No bills match “{q}”",
+    "syncing": "Syncing…",
+    "syncGmail": "Sync Gmail",
+    "connectGmail": "Connect Gmail",
+    "bell.reminders": "Warranty reminders",
+    // Home
+    "hero.copy": "All your bills, warranties and purchases in one smart place.",
+    "hero.loginPill": "Login to see your bills",
+    "hero.uploadPill": "Search or upload a bill…",
+    "hero.hand": "Scan, Save, Stay worry-free!",
+    "stat.summaryAria": "Your bill summary",
+    "stat.totalBills": "Total Bills",
+    "stat.savedInVault": "saved in your vault",
+    "stat.totalSpent": "Total Spent",
+    "stat.acrossBills": "across {n} bills",
+    "stat.activeWarranties": "Active Warranties",
+    "stat.currentlyCovered": "currently covered",
+    "stat.expiringSoon": "Expiring Soon",
+    "stat.inNext30": "in next 30 days",
+    "recentBills": "Recent Bills",
+    "empty.vaultPersonal": "Your vault is personal — your bills appear here only after you login.",
+    "loginWithGoogle": "Login with Google",
+    "empty.noBillsTitle": "No bills here yet",
+    "empty.noBillsSub": "Upload your first receipt and it will appear here.",
+    "addBill": "Add a bill",
+    "uploadCard.title": "Scan / Upload Bill",
+    "uploadCard.sub": "Drag & drop or click to upload",
+    "uploadCard.small": "Supports images, PDFs and screenshots",
+    "uploadCard.guestSub": "Login first — your bills are saved to your own vault.",
+    "rail.warrantyEmpty": "No warranties yet — bills with a warranty will show here with their days left.",
+    "rail.lifetimeWarranty": "Lifetime warranty",
+    "rail.expiredOn": "Expired on {date}",
+    "rail.expiresOn": "Expires on {date}",
+    "pill.lifetime": "Lifetime",
+    "spending.title": "Your Spending",
+    "spending.allTime": "All time",
+    "spending.empty": "No spending yet — add bills and your spending chart will appear here.",
+    "spending.total": "Total",
+    "spending.seeMore": "See more · {n} more {cats}",
+    "spending.category": "category",
+    "spending.categories": "categories",
+    "spending.eyebrow": "YOUR SPENDING",
+    "spending.allCategories": "All categories",
+    "spending.modalCopy": "Every category in your vault, biggest first — nothing is hidden.",
+    // Bills panel (My Bills / Warranty Tracker)
+    "panel.eyebrowManage": "MANAGE YOUR RECEIPTS",
+    "panel.eyebrowCollection": "YOUR COLLECTION",
+    "panel.recentlyAdded": "Recently added bills",
+    "panel.warrantyOverview": "Warranty overview",
+    "panel.upcomingReminders": "Upcoming warranty reminders",
+    "panel.warrantySub": "Warranty details are shown here, not on the home page.",
+    "panel.remindersSub": "Items marked expiring soon are listed first.",
+    "panel.openBillSub": "Open a bill to view or update its details.",
+    "agent.title": "Ask Raseed",
+    "agent.sub": "Your bill agent — it searches, totals and checks your vault for you.",
+    "agent.placeholder": "Try: How much did I spend on food? · Which bills need review? · Check all my bills",
+    "agent.thinking": "Thinking…",
+    "agent.ask": "Ask",
+    "agent.showLess": "Show less",
+    "agent.showAll": "Show all {n} bills",
+    "agent.sorry": "Sorry — {msg}",
+    "review.chip": "Needs review",
+    "bill.amount": "AMOUNT",
+    "bill.warrantyEnds": "WARRANTY ENDS",
+    "bill.neverLifetime": "Never (lifetime)",
+    "loading.bills": "Loading your bills…",
+    "empty.noMatchTitle": "No matching bills",
+    "empty.noMatchSub": "Try a different search.",
+    "empty.filterTitle": "No bills in this view",
+    "empty.filterSub": "You have {n} bill{s} saved, but none match “{filter}” right now.",
+    "showAllDocs": "Show all documents",
+    // Reminders view
+    "reminder.label": "REMINDER",
+    "reminder.daysLeft": "DAYS LEFT",
+    "reminder.dayWarning": "{n}-day warning",
+    "reminder.expiryDay": "Expiry day",
+    "reminder.warrantyEnds": "Warranty ends {date}",
+    "reminders.emptyTitle": "Nothing needs attention",
+    "reminders.emptySub": "Warranties expiring soon, or already expired, will appear here.",
+    // Settings
+    "settings.preferences": "Preferences",
+    "settings.preferencesSub": "Simple controls for your Raseed workspace.",
+    "settings.remindersSub": "Show bills whose warranty is expiring soon.",
+    "settings.remindersPaused": "Warranty reminders paused.",
+    "settings.remindersEnabled": "Warranty reminders enabled.",
+    "settings.toggleReminders": "Toggle reminders",
+    "settings.appearance": "Appearance",
+    "settings.appearanceSub": "Switch between light and dark themes.",
+    "settings.lightMode": "Light mode",
+    "settings.darkMode": "Dark mode",
+    "settings.languageSub": "Switch the app between English and Hindi.",
+    "settings.tour": "Guided tour",
+    "settings.tourSub": "Replay the quick walkthrough — search, Gmail sync, uploads, warranties and reminders, one step at a time.",
+    "settings.replayTour": "Replay tour",
+    "settings.storage": "File storage",
+    "settings.storageSub": "Uploads are sent to your backend; Cloudinary credentials stay server-side.",
+    "settings.gmail": "Gmail import",
+    "settings.gmailConnected": "Connected ({email}) — import invoice emails into your vault.",
+    "settings.gmailDisconnected": "Connect Gmail to import invoice emails automatically.",
+    "settings.scanning": "Scanning…",
+    "settings.importBills": "Import bills",
+    "settings.disconnect": "Disconnect",
+    "settings.yourAccount": "Your account",
+    "settings.age": "Age {age}",
+    // Notices, Gmail sync and errors (app-generated)
+    "notice.reminderDismissed": "Reminder dismissed.",
+    "notice.billUploaded": "Bill uploaded and saved successfully.",
+    "notice.billDeleted": "Bill deleted.",
+    "notice.billUpdated": "Bill details updated.",
+    "confirm.deleteBill": "Delete “{product}” and its stored file?",
+    "gmail.scanning": "Scanning your Gmail… checked {checked} email{s}, imported {imported} new bill{s2} so far. New bills appear in your list below as they are found — no need to refresh.",
+    "gmail.done": "Checked {checked} emails — imported {imported} new bill{s}",
+    "gmail.skippedPart": ", skipped {n} (already saved or not bills)",
+    "gmail.renew": "Your Gmail connection needs to be renewed — please connect Gmail again.",
+    "gmail.failed": "Gmail import failed.",
+    "gmail.starting": "Starting your Gmail scan…",
+    "gmail.disconnected": "Gmail disconnected. Bills already imported stay in your vault — connect again any time to import more.",
+    "gmail.disconnectFailed": "Could not disconnect Gmail.",
+    "gmail.signinError": "Google sign-in did not complete: {err}",
+    "err.loadBills": "Could not load bills.",
+    "err.loadBillsSuffix": "{msg}. Check that the backend is running and its URL is correct.",
+    "err.remindersLoad": "Could not load reminders.",
+    "err.dismissReminder": "Could not dismiss reminder.",
+    "err.deleteBill": "Could not delete bill.",
+    "err.updateBill": "Could not update bill.",
+    "err.agent": "The agent could not answer.",
+    "err.upload": "Upload failed.",
+    "err.profileSave": "Could not save your details.",
+    "err.age": "Please enter your age.",
+    // First-time profile questions
+    "profile.welcome": "Welcome to Raseed",
+    "profile.copy": "First time here? Three quick questions and your vault is ready.",
+    "profile.purpose": "What will you use Raseed for?",
+    "profile.age": "Your age",
+    "profile.saving": "Saving…",
+    "profile.switchAccount": "Sign in with a different account",
+    // Guided tour chrome (step text is built by buildTourSteps)
+    "tour.stepOf": "Step {a} of {b}",
+    "tour.skip": "Skip tour",
+    "tour.back": "Back",
+    "tour.next": "Next",
+    "tour.finish": "Start using Raseed",
+    "tour.aria": "Guided tour",
+    "tour.s1.title": "Search your vault",
+    "tour.s1.text": "Find any bill in seconds — just type a product, brand or shop, and matches pop up as you type.",
+    "tour.s2.title": "Sync Gmail",
+    "tour.s2.text": "Connect Gmail once, and invoice emails land in your vault on their own. Tap this button anytime to fetch the latest bills.",
+    "tour.s3.title": "Scan / Upload Bill",
+    "tour.s3.text": "Bought something new? Tap here and drop a photo, PDF or screenshot of the bill — Raseed reads the details for you.",
+    "tour.s4.title": "Your vault at a glance",
+    "tour.s4.text": "Total bills, total spent and how many warranties are still active — always up to date, nothing to maintain.",
+    "tour.s5.title": "Warranty Reminders",
+    "tour.s5.text": "Warranties ending soon appear here with their days left, so you can plan service or a replacement in time.",
+    "tour.s6.text": "Every receipt you save lives here. Open any bill to see its file, amount and warranty details.",
+    "tour.s7.text": "One list for all your coverage — see what is still protected and what has already expired.",
+    "tour.s8.text": "Expiring-soon and expired warranties collect here, so nothing slips quietly past its last date.",
+    "tour.s9.text": "Theme, reminder preferences and your Gmail connection live here — connect or disconnect Gmail anytime. That's the tour — you're ready!",
+    // Upload modal
+    "upload.eyebrow": "ADD TO YOUR VAULT",
+    "upload.title": "Scan / Upload a bill",
+    "upload.copy": "Choose a receipt image or PDF. The backend will extract what it can.",
+    "upload.choose": "Choose a bill to upload",
+    "upload.formats": "JPG, PNG, WEBP or PDF · up to 12 MB",
+    "upload.ready": "Ready to upload · {kb} KB",
+    "upload.ocrRunning": "Reading your bill with OCR… {pct}%",
+    "upload.ocrDone": "Bill text read by OCR — details will be filled in automatically. You can still correct them below.",
+    "upload.ocrFailed": "Couldn’t read text from this image here — the server will try, and you can fill the details in below.",
+    "upload.pdfNote": "PDF selected — its text will be extracted on the server when you upload.",
+    "upload.ocrNote": "OCR reads your bill (in your browser for photos, on the server for PDFs) and fills in product, seller, date and amount. Check the saved details against your original bill.",
+    "upload.chooseFirst": "Please choose a receipt image or PDF first.",
+    "upload.uploading": "Uploading…",
+    "upload.cta": "Upload bill",
+    "form.product": "Product / item",
+    "form.seller": "Seller / brand",
+    "form.purchaseDate": "Purchase date",
+    "form.amount": "Amount (₹)",
+    "form.warrantyDuration": "Warranty duration",
+    "form.category": "Category",
+    "warr.none": "No warranty / unknown",
+    "warr.3m": "3 months",
+    "warr.6m": "6 months",
+    "warr.1y": "1 year",
+    "warr.2y": "2 years",
+    "warr.3y": "3 years",
+    "warr.5y": "5 years",
+    "warr.10y": "10 years",
+    // Bill detail modal
+    "bill.eyebrow": "YOUR SAVED RECEIPT",
+    "bill.editTitle": "Edit bill details",
+    "bill.detailsTitle": "Bill details",
+    "bill.purchaseRecord": "Purchase record",
+    "bill.added": "Added {date}",
+    "bill.reviewFallback": "The agent could not fully verify this bill — please check it once.",
+    "bill.markCorrect": "Mark as correct",
+    "bill.unknownCompany": "Unknown company",
+    "bill.companyUnknown": "Company not identified — showing the default bill logo",
+    "bill.fromGmail": "From Gmail",
+    "bill.scanned": "Scanned bill",
+    "badge.gmail": "Imported from Gmail",
+    "badge.scan": "Scanned / uploaded bill",
+    "form.productShort": "Product",
+    "form.sellerShort": "Seller",
+    "form.warrantyMonths": "Warranty months",
+    "form.lifetime": "Lifetime warranty",
+    "form.invoiceNo": "Invoice number",
+    "form.orderNo": "Order number",
+    "d.product": "PRODUCT",
+    "d.seller": "SELLER",
+    "d.purchaseDate": "PURCHASE DATE",
+    "d.category": "CATEGORY",
+    "d.receivedOn": "RECEIVED ON",
+    "d.warrantyDuration": "WARRANTY DURATION",
+    "d.invoiceNo": "INVOICE NUMBER",
+    "d.orderNo": "ORDER NUMBER",
+    "bill.months": "{n} months",
+    "bill.notSpecified": "Not specified",
+    "bill.opening": "Opening…",
+    "bill.viewOriginal": "View original bill",
+    "bill.hideText": "Hide bill text",
+    "bill.noFile": "No original file was saved for this bill — it was imported from the email's text.",
+    "bill.originalSheet": "ORIGINAL BILL · READ FROM THE EMAIL",
+    "bill.openError": "Could not open the bill file. Please try again.",
+    "bill.openErrorDetail": "Could not open the bill file — {detail}",
+    "bill.delete": "Delete",
+    "bill.saveChanges": "Save changes",
+    "bill.editDetails": "Edit details",
+    "warranty.expiredAria": "Warranty expired",
+    "warranty.daysLeftAria": "{n} days of warranty left",
+  },
+  hi: {
+    "brandCaption": "आपका निजी बिल वॉल्ट",
+    "language": "भाषा",
+    "nav.home": "होम",
+    "nav.bills": "मेरे बिल",
+    "nav.warranty": "वारंटी ट्रैकर",
+    "nav.reminders": "रिमाइंडर",
+    "nav.settings": "सेटिंग्स",
+    "sidebar.noteTitle": "अब कोई बिल नहीं खोएगा!",
+    "sidebar.noteSub": "आप खरीदारी करें, हम याद रखें।",
+    "sidebar.safe": "आपके बिल, एक सुरक्षित जगह पर",
+    "status.active": "सक्रिय",
+    "status.soon": "जल्द खत्म होगी",
+    "status.expired": "खत्म हो गई",
+    "status.none": "कोई वारंटी नहीं",
+    "filter.all": "सभी दस्तावेज़",
+    "filter.uploaded": "अपलोड किए बिल",
+    "filter.mail": "मेल बिल",
+    "filter.review": "जाँच ज़रूरी",
+    "filter.activeWarranties": "सक्रिय वारंटी",
+    "filter.noWarranty": "कोई वारंटी नहीं",
+    "filter.expiringSoon": "जल्द खत्म होने वाली",
+    "filter.expired": "खत्म हो चुकी",
+    "cat.Other": "अन्य",
+    "cat.Food": "खाना",
+    "cat.Travel": "यात्रा",
+    "cat.Electronics": "इलेक्ट्रॉनिक्स",
+    "cat.Fashion": "फ़ैशन",
+    "cat.Home & Kitchen": "घर और रसोई",
+    "cat.Appliances": "उपकरण",
+    "cat.Furniture": "फ़र्नीचर",
+    "cat.Personal care": "निजी देखभाल",
+    "cat.Education": "शिक्षा",
+    "cat.Health": "स्वास्थ्य",
+    "cat.Entertainment": "मनोरंजन",
+    "cat.Bills & Utilities": "बिल और उपयोगिताएँ",
+    "purpose.personal": "निजी बिल",
+    "purpose.family": "परिवार के बिल",
+    "purpose.business": "व्यापार / दुकान के बिल",
+    "purpose.warranties": "वारंटी ट्रैक करना",
+    "purpose.everything": "थोड़ा-थोड़ा सब कुछ",
+    "greeting": "शुभ संध्या",
+    "greetingName": "शुभ संध्या, {name}",
+    "guest": "मेहमान",
+    "friend": "दोस्त",
+    "hiUser": "नमस्ते, {name}",
+    "logout": "लॉग आउट",
+    "tryAgain": "फिर से कोशिश करें",
+    "cancel": "रद्द करें",
+    "dismiss": "हटाएं",
+    "refresh": "रीफ़्रेश",
+    "viewAll": "सभी देखें",
+    "purchase": "खरीदारी",
+    "untitledBill": "बिना नाम का बिल",
+    "sub.home": "हर खरीदारी, एक ही जगह सुरक्षित।",
+    "sub.bills": "अपनी सभी खरीद रसीदें खोजें और संभालें।",
+    "sub.warranty": "जानें क्या कवर है और किस पर ध्यान देना है।",
+    "sub.reminders": "वे बिल जिनकी वारंटी पर थोड़ा ध्यान देना है।",
+    "sub.settings": "Raseed को अपने हिसाब से चलाएं।",
+    "landing.features": "फ़ीचर्स",
+    "landing.how": "यह कैसे काम करता है",
+    "landing.login": "लॉगिन",
+    "getStarted": "शुरू करें",
+    "getStartedFree": "मुफ़्त में शुरू करें",
+    "landing.heroTitle": "हर बिल। हर वारंटी। एक वॉल्ट।",
+    "landing.heroCopy": "Raseed आपकी रसीदें सुरक्षित रखता है, हर वारंटी ट्रैक करता है, और कवरेज खत्म होने से पहले अपने आप याद दिलाता है।",
+    "landing.haveAccount": "मेरा पहले से अकाउंट है",
+    "landing.assure": "मुफ़्त उपयोग · Google या ईमेल से साइन-इन · आपके बिल निजी रहते हैं",
+    "landing.footer": "Raseed — आपके बिल, एक सुरक्षित जगह पर।",
+    "chip.warrantyActive": "वारंटी सक्रिय",
+    "chip.daysLeft": "{n} दिन बचे",
+    "chip.billSaved": "बिल सेव हो गया",
+    "feat.storage.title": "स्मार्ट बिल स्टोरेज",
+    "feat.storage.copy": "किसी भी रसीद की फोटो लें या अपलोड करें — OCR प्रोडक्ट, विक्रेता, तारीख और रकम पढ़कर उसे आपके लिए संभाल देता है।",
+    "feat.warranty.title": "वारंटी ट्रैकिंग",
+    "feat.warranty.copy": "हर वारंटी पर लाइव काउंटडाउन, और खत्म होने से 30, 7 और 1 दिन पहले रिमाइंडर — कभी बाद में नहीं।",
+    "feat.gmail.title": "Gmail ऑटो-इम्पोर्ट",
+    "feat.gmail.copy": "Gmail एक बार कनेक्ट करें और इनवॉइस ईमेल अपने आप सीधे आपके वॉल्ट में सेव हो जाएंगे।",
+    "how.1.title": "अपलोड करें या Gmail कनेक्ट करें",
+    "how.1.copy": "फोटो या PDF से बिल जोड़ें, या अपने इनबॉक्स को यह काम करने दें।",
+    "how.2.title": "हम जानकारी निकालते और ट्रैक करते हैं",
+    "how.2.copy": "जानकारी और वारंटी की तारीखें निकालकर व्यवस्थित की जाती हैं और काउंटडाउन चलता है।",
+    "how.3.title": "समय पर रिमाइंडर पाएं",
+    "how.3.copy": "वारंटी खत्म होने से पहले चेतावनी मिलती है — जब आप उसका उपयोग कर सकते हैं।",
+    "login.heroTitle": "आपका निजी बिल वॉल्ट",
+    "login.tagline": "आपके सभी बिल, वारंटी और खरीदारी — एक ही स्मार्ट जगह पर सुरक्षित।",
+    "login.featStorage": "बिल स्टोरेज",
+    "login.featStorageSub": "हर रसीद सेव, खोजने योग्य और हमेशा आपके पास।",
+    "login.featWarranty": "वारंटी ट्रैकिंग",
+    "login.featWarrantySub": "जानें क्या कवर है, और खत्म होने से पहले रिमाइंडर पाएं।",
+    "login.featGmail": "Gmail ऑटो-इम्पोर्ट",
+    "login.featGmailSub": "इनवॉइस ईमेल अपने आप आपके वॉल्ट में आ जाते हैं।",
+    "backHome": "← होम पर वापस",
+    "signup.title": "अपना अकाउंट बनाएं",
+    "login.title": "फिर से स्वागत है",
+    "signup.copy": "अपना बिल वॉल्ट शुरू करने के लिए ईमेल से साइन अप करें — बस कुछ सेकंड लगेंगे, और आपके बिल सिर्फ आपके अकाउंट में रहेंगे।",
+    "login.copy": "अपना वॉल्ट खोलने के लिए लॉगिन करें। आपके बिल सिर्फ आपके अकाउंट में रहते हैं — कुछ भी शेयर नहीं होता।",
+    "field.name": "आपका नाम",
+    "field.email": "ईमेल",
+    "field.password": "पासवर्ड",
+    "password.phNew": "कम से कम 8 अक्षर",
+    "password.ph": "आपका पासवर्ड",
+    "signup.busy": "आपका अकाउंट बन रहा है…",
+    "login.busy": "लॉगिन हो रहा है…",
+    "signup.cta": "अकाउंट बनाएं",
+    "login.cta": "लॉगिन",
+    "or": "या",
+    "continueGoogle": "Google से जारी रखें",
+    "signup.note": "पहले से अकाउंट है? वापस जाकर लॉगिन दबाएं। पहले Google से साइन अप किया था? Google से जारी रखें — वही ईमेल, वही वॉल्ट।",
+    "login.note": "Raseed पर नए हैं? वापस जाकर Get Started दबाएं — अकाउंट बनने में कुछ सेकंड लगेंगे, फिर तीन आसान सवालों से आपका वॉल्ट तैयार हो जाएगा।",
+    "err.nameRequired": "कृपया अपना नाम बताएं।",
+    "err.emailInvalid": "कृपया सही ईमेल पता लिखें।",
+    "err.passwordShort": "पासवर्ड में कम से कम 8 अक्षर होने चाहिए।",
+    "err.passwordRequired": "कृपया अपना पासवर्ड लिखें।",
+    "err.generic": "कुछ गड़बड़ हो गई। कृपया फिर से कोशिश करें।",
+    "err.serverWake": "सर्वर से संपर्क नहीं हुआ — वह जाग रहा हो सकता है। कृपया कुछ सेकंड बाद फिर कोशिश करें।",
+    "search.placeholder": "बिल, प्रोडक्ट या ब्रांड खोजें...",
+    "search.clear": "खोज साफ़ करें",
+    "search.none": "“{q}” से कोई बिल मेल नहीं खाता",
+    "syncing": "सिंक हो रहा है…",
+    "syncGmail": "Gmail सिंक करें",
+    "connectGmail": "Gmail कनेक्ट करें",
+    "bell.reminders": "वारंटी रिमाइंडर",
+    "hero.copy": "आपके सभी बिल, वारंटी और खरीदारी एक ही स्मार्ट जगह पर।",
+    "hero.loginPill": "अपने बिल देखने के लिए लॉगिन करें",
+    "hero.uploadPill": "बिल खोजें या अपलोड करें…",
+    "hero.hand": "स्कैन करें, सेव करें, बेफ़िक्र रहें!",
+    "stat.summaryAria": "आपके बिलों का सारांश",
+    "stat.totalBills": "कुल बिल",
+    "stat.savedInVault": "आपके वॉल्ट में सेव",
+    "stat.totalSpent": "कुल खर्च",
+    "stat.acrossBills": "{n} बिलों में",
+    "stat.activeWarranties": "सक्रिय वारंटी",
+    "stat.currentlyCovered": "अभी कवर हैं",
+    "stat.expiringSoon": "जल्द खत्म होने वाली",
+    "stat.inNext30": "अगले 30 दिनों में",
+    "recentBills": "हाल के बिल",
+    "empty.vaultPersonal": "आपका वॉल्ट निजी है — आपके बिल लॉगिन के बाद ही यहाँ दिखेंगे।",
+    "loginWithGoogle": "Google से लॉगिन करें",
+    "empty.noBillsTitle": "अभी यहाँ कोई बिल नहीं है",
+    "empty.noBillsSub": "अपनी पहली रसीद अपलोड करें, वह यहाँ दिखेगी।",
+    "addBill": "बिल जोड़ें",
+    "uploadCard.title": "बिल स्कैन / अपलोड करें",
+    "uploadCard.sub": "खींचकर छोड़ें या क्लिक करके अपलोड करें",
+    "uploadCard.small": "इमेज, PDF और स्क्रीनशॉट चलते हैं",
+    "uploadCard.guestSub": "पहले लॉगिन करें — आपके बिल आपके अपने वॉल्ट में सेव होते हैं।",
+    "rail.warrantyEmpty": "अभी कोई वारंटी नहीं — वारंटी वाले बिल यहाँ बचे दिनों के साथ दिखेंगे।",
+    "rail.lifetimeWarranty": "लाइफ़टाइम वारंटी",
+    "rail.expiredOn": "{date} को खत्म",
+    "rail.expiresOn": "{date} को खत्म होगी",
+    "pill.lifetime": "लाइफ़टाइम",
+    "spending.title": "आपका खर्च",
+    "spending.allTime": "सभी समय",
+    "spending.empty": "अभी कोई खर्च नहीं — बिल जोड़ें और आपका खर्च चार्ट यहाँ दिखेगा।",
+    "spending.total": "कुल",
+    "spending.seeMore": "और देखें · {n} और {cats}",
+    "spending.category": "श्रेणी",
+    "spending.categories": "श्रेणियाँ",
+    "spending.eyebrow": "आपका खर्च",
+    "spending.allCategories": "सभी श्रेणियाँ",
+    "spending.modalCopy": "आपके वॉल्ट की हर श्रेणी, सबसे बड़ी पहले — कुछ भी छिपा नहीं है।",
+    "panel.eyebrowManage": "अपनी रसीदें संभालें",
+    "panel.eyebrowCollection": "आपका कलेक्शन",
+    "panel.recentlyAdded": "हाल में जोड़े गए बिल",
+    "panel.warrantyOverview": "वारंटी सारांश",
+    "panel.upcomingReminders": "आने वाले वारंटी रिमाइंडर",
+    "panel.warrantySub": "वारंटी की जानकारी यहाँ दिखती है, होम पेज पर नहीं।",
+    "panel.remindersSub": "जल्द खत्म होने वाले बिल पहले दिखते हैं।",
+    "panel.openBillSub": "जानकारी देखने या बदलने के लिए बिल खोलें।",
+    "agent.title": "Raseed से पूछें",
+    "agent.sub": "आपका बिल एजेंट — यह आपके लिए वॉल्ट में खोजता, जोड़ता और जाँचता है।",
+    "agent.placeholder": "पूछें: खाने पर कितना खर्च हुआ? · किन बिलों की जाँच ज़रूरी है? · मेरे सभी बिल देखें",
+    "agent.thinking": "सोच रहा है…",
+    "agent.ask": "पूछें",
+    "agent.showLess": "कम दिखाएं",
+    "agent.showAll": "सभी {n} बिल दिखाएं",
+    "agent.sorry": "क्षमा करें — {msg}",
+    "review.chip": "जाँच ज़रूरी",
+    "bill.amount": "रकम",
+    "bill.warrantyEnds": "वारंटी खत्म",
+    "bill.neverLifetime": "कभी नहीं (लाइफ़टाइम)",
+    "loading.bills": "आपके बिल लोड हो रहे हैं…",
+    "empty.noMatchTitle": "कोई मेल खाता बिल नहीं",
+    "empty.noMatchSub": "कुछ और खोजकर देखें।",
+    "empty.filterTitle": "इस दृश्य में कोई बिल नहीं",
+    "empty.filterSub": "आपके पास {n} बिल{s} सेव हैं, लेकिन अभी कोई “{filter}” से मेल नहीं खाता।",
+    "showAllDocs": "सभी दस्तावेज़ दिखाएं",
+    "reminder.label": "रिमाइंडर",
+    "reminder.daysLeft": "बचे दिन",
+    "reminder.dayWarning": "{n} दिन पहले की चेतावनी",
+    "reminder.expiryDay": "खत्म होने का दिन",
+    "reminder.warrantyEnds": "वारंटी {date} को खत्म",
+    "reminders.emptyTitle": "अभी किसी चीज़ पर ध्यान देने की ज़रूरत नहीं",
+    "reminders.emptySub": "जल्द खत्म होने वाली या खत्म हो चुकी वारंटी यहाँ दिखेंगी।",
+    "settings.preferences": "प्राथमिकताएँ",
+    "settings.preferencesSub": "आपके Raseed वर्कस्पेस के लिए आसान सेटिंग।",
+    "settings.remindersSub": "जिन बिलों की वारंटी जल्द खत्म हो रही है, वे दिखाएं।",
+    "settings.remindersPaused": "वारंटी रिमाइंडर रोके गए।",
+    "settings.remindersEnabled": "वारंटी रिमाइंडर चालू किए गए।",
+    "settings.toggleReminders": "रिमाइंडर चालू/बंद करें",
+    "settings.appearance": "दिखावट",
+    "settings.appearanceSub": "लाइट और डार्क थीम के बीच बदलें।",
+    "settings.lightMode": "लाइट मोड",
+    "settings.darkMode": "डार्क मोड",
+    "settings.languageSub": "ऐप को English और हिंदी के बीच बदलें।",
+    "settings.tour": "गाइडेड टूर",
+    "settings.tourSub": "छोटा वॉकथ्रू फिर से देखें — खोज, Gmail सिंक, अपलोड, वारंटी और रिमाइंडर, एक-एक चरण में।",
+    "settings.replayTour": "टूर फिर से देखें",
+    "settings.storage": "फ़ाइल स्टोरेज",
+    "settings.storageSub": "अपलोड आपके बैकएंड पर जाते हैं; Cloudinary जानकारी सर्वर पर ही रहती है।",
+    "settings.gmail": "Gmail इम्पोर्ट",
+    "settings.gmailConnected": "कनेक्ट है ({email}) — इनवॉइस ईमेल आपके वॉल्ट में इम्पोर्ट करें।",
+    "settings.gmailDisconnected": "इनवॉइस ईमेल अपने आप इम्पोर्ट करने के लिए Gmail कनेक्ट करें।",
+    "settings.scanning": "स्कैन हो रहा है…",
+    "settings.importBills": "बिल इम्पोर्ट करें",
+    "settings.disconnect": "डिसकनेक्ट करें",
+    "settings.yourAccount": "आपका अकाउंट",
+    "settings.age": "उम्र {age}",
+    "notice.reminderDismissed": "रिमाइंडर हटाया गया।",
+    "notice.billUploaded": "बिल अपलोड होकर सेव हो गया।",
+    "notice.billDeleted": "बिल हटाया गया।",
+    "notice.billUpdated": "बिल की जानकारी अपडेट हो गई।",
+    "confirm.deleteBill": "“{product}” और उसकी सेव फ़ाइल हटाएं?",
+    "gmail.scanning": "आपका Gmail स्कैन हो रहा है… {checked} ईमेल देखे, अब तक {imported} नए बिल इम्पोर्ट हुए। नए बिल मिलते ही नीचे आपकी सूची में दिख जाएंगे — रीफ़्रेश करने की ज़रूरत नहीं।",
+    "gmail.done": "{checked} ईमेल देखे — {imported} नए बिल इम्पोर्ट हुए",
+    "gmail.skippedPart": ", {n} छोड़े गए (पहले से सेव या बिल नहीं)",
+    "gmail.renew": "आपका Gmail कनेक्शन फिर से जोड़ना होगा — कृपया Gmail फिर से कनेक्ट करें।",
+    "gmail.failed": "Gmail इम्पोर्ट नहीं हो पाया।",
+    "gmail.starting": "आपका Gmail स्कैन शुरू हो रहा है…",
+    "gmail.disconnected": "Gmail डिसकनेक्ट हो गया। पहले से इम्पोर्ट बिल आपके वॉल्ट में रहेंगे — और इम्पोर्ट करने के लिए कभी भी फिर कनेक्ट करें।",
+    "gmail.disconnectFailed": "Gmail डिसकनेक्ट नहीं हो पाया।",
+    "gmail.signinError": "Google साइन-इन पूरा नहीं हुआ: {err}",
+    "err.loadBills": "बिल लोड नहीं हो पाए।",
+    "err.loadBillsSuffix": "{msg}। जाँचें कि बैकएंड चल रहा है और उसका URL सही है।",
+    "err.remindersLoad": "रिमाइंडर लोड नहीं हो पाए।",
+    "err.dismissReminder": "रिमाइंडर नहीं हट पाया।",
+    "err.deleteBill": "बिल नहीं हट पाया।",
+    "err.updateBill": "बिल अपडेट नहीं हो पाया।",
+    "err.agent": "एजेंट जवाब नहीं दे पाया।",
+    "err.upload": "अपलोड नहीं हो पाया।",
+    "err.profileSave": "आपकी जानकारी सेव नहीं हो पाई।",
+    "err.age": "कृपया अपनी उम्र लिखें।",
+    "profile.welcome": "Raseed में आपका स्वागत है",
+    "profile.copy": "पहली बार आए हैं? तीन आसान सवाल और आपका वॉल्ट तैयार।",
+    "profile.purpose": "आप Raseed का उपयोग किसके लिए करेंगे?",
+    "profile.age": "आपकी उम्र",
+    "profile.saving": "सेव हो रहा है…",
+    "profile.switchAccount": "दूसरे अकाउंट से साइन इन करें",
+    "tour.stepOf": "चरण {a} / {b}",
+    "tour.skip": "टूर छोड़ें",
+    "tour.back": "पीछे",
+    "tour.next": "आगे",
+    "tour.finish": "Raseed का उपयोग शुरू करें",
+    "tour.aria": "गाइडेड टूर",
+    "tour.s1.title": "अपना वॉल्ट खोजें",
+    "tour.s1.text": "कुछ ही सेकंड में कोई भी बिल खोजें — बस प्रोडक्ट, ब्रांड या दुकान का नाम लिखें, लिखते ही मेल खाते बिल दिख जाएंगे।",
+    "tour.s2.title": "Gmail सिंक करें",
+    "tour.s2.text": "Gmail एक बार कनेक्ट करें, और इनवॉइस ईमेल अपने आप आपके वॉल्ट में आ जाएंगे। ताज़ा बिल लाने के लिए यह बटन कभी भी दबाएं।",
+    "tour.s3.title": "बिल स्कैन / अपलोड करें",
+    "tour.s3.text": "कुछ नया खरीदा? यहाँ दबाकर बिल की फोटो, PDF या स्क्रीनशॉट डालें — Raseed जानकारी खुद पढ़ लेगा।",
+    "tour.s4.title": "आपका वॉल्ट एक नज़र में",
+    "tour.s4.text": "कुल बिल, कुल खर्च और कितनी वारंटी अभी सक्रिय हैं — हमेशा अपडेट, आपको कुछ संभालना नहीं।",
+    "tour.s5.title": "वारंटी रिमाइंडर",
+    "tour.s5.text": "जल्द खत्म होने वाली वारंटी यहाँ बचे दिनों के साथ दिखती है, ताकि आप समय पर सर्विस या रिप्लेसमेंट की योजना बना सकें।",
+    "tour.s6.text": "आपकी हर सेव की हुई रसीद यहाँ रहती है। कोई भी बिल खोलकर उसकी फ़ाइल, रकम और वारंटी जानकारी देखें।",
+    "tour.s7.text": "आपके सभी कवरेज की एक ही सूची — देखें क्या अभी सुरक्षित है और क्या खत्म हो चुका है।",
+    "tour.s8.text": "जल्द खत्म होने वाली और खत्म हो चुकी वारंटी यहाँ इकट्ठा होती हैं, ताकि कोई तारीख चुपचाप न निकल जाए।",
+    "tour.s9.text": "थीम, रिमाइंडर सेटिंग और आपका Gmail कनेक्शन यहाँ है — Gmail कभी भी कनेक्ट या डिसकनेक्ट करें। टूर खत्म — आप तैयार हैं!",
+    "upload.eyebrow": "अपने वॉल्ट में जोड़ें",
+    "upload.title": "बिल स्कैन / अपलोड करें",
+    "upload.copy": "रसीद की इमेज या PDF चुनें। बैकएंड जो जानकारी निकाल सकता है, निकालेगा।",
+    "upload.choose": "अपलोड करने के लिए बिल चुनें",
+    "upload.formats": "JPG, PNG, WEBP या PDF · अधिकतम 12 MB",
+    "upload.ready": "अपलोड के लिए तैयार · {kb} KB",
+    "upload.ocrRunning": "OCR से आपका बिल पढ़ा जा रहा है… {pct}%",
+    "upload.ocrDone": "OCR ने बिल का टेक्स्ट पढ़ लिया — जानकारी अपने आप भर जाएगी। आप नीचे उसे सुधार भी सकते हैं।",
+    "upload.ocrFailed": "इस इमेज से यहाँ टेक्स्ट नहीं पढ़ा जा सका — सर्वर कोशिश करेगा, और आप नीचे जानकारी भर सकते हैं।",
+    "upload.pdfNote": "PDF चुना गया — अपलोड करने पर इसका टेक्स्ट सर्वर पर निकाला जाएगा।",
+    "upload.ocrNote": "OCR आपका बिल पढ़ता है (फोटो के लिए आपके ब्राउज़र में, PDF के लिए सर्वर पर) और प्रोडक्ट, विक्रेता, तारीख और रकम भर देता है। सेव जानकारी को अपने असली बिल से मिलाकर देखें।",
+    "upload.chooseFirst": "कृपया पहले रसीद की इमेज या PDF चुनें।",
+    "upload.uploading": "अपलोड हो रहा है…",
+    "upload.cta": "बिल अपलोड करें",
+    "form.product": "प्रोडक्ट / सामान",
+    "form.seller": "विक्रेता / ब्रांड",
+    "form.purchaseDate": "खरीद की तारीख",
+    "form.amount": "रकम (₹)",
+    "form.warrantyDuration": "वारंटी अवधि",
+    "form.category": "श्रेणी",
+    "warr.none": "कोई वारंटी नहीं / पता नहीं",
+    "warr.3m": "3 महीने",
+    "warr.6m": "6 महीने",
+    "warr.1y": "1 साल",
+    "warr.2y": "2 साल",
+    "warr.3y": "3 साल",
+    "warr.5y": "5 साल",
+    "warr.10y": "10 साल",
+    "bill.eyebrow": "आपकी सेव रसीद",
+    "bill.editTitle": "बिल की जानकारी बदलें",
+    "bill.detailsTitle": "बिल की जानकारी",
+    "bill.purchaseRecord": "खरीद रिकॉर्ड",
+    "bill.added": "{date} को जोड़ा गया",
+    "bill.reviewFallback": "एजेंट इस बिल की पूरी जाँच नहीं कर पाया — कृपया एक बार देख लें।",
+    "bill.markCorrect": "सही है, ऐसे ही रखें",
+    "bill.unknownCompany": "अज्ञात कंपनी",
+    "bill.companyUnknown": "कंपनी की पहचान नहीं हुई — डिफ़ॉल्ट बिल लोगो दिखाया जा रहा है",
+    "bill.fromGmail": "Gmail से",
+    "bill.scanned": "स्कैन किया बिल",
+    "badge.gmail": "Gmail से इम्पोर्ट",
+    "badge.scan": "स्कैन / अपलोड किया बिल",
+    "form.productShort": "प्रोडक्ट",
+    "form.sellerShort": "विक्रेता",
+    "form.warrantyMonths": "वारंटी (महीने)",
+    "form.lifetime": "लाइफ़टाइम वारंटी",
+    "form.invoiceNo": "इनवॉइस नंबर",
+    "form.orderNo": "ऑर्डर नंबर",
+    "d.product": "प्रोडक्ट",
+    "d.seller": "विक्रेता",
+    "d.purchaseDate": "खरीद की तारीख",
+    "d.category": "श्रेणी",
+    "d.receivedOn": "प्राप्ति तारीख",
+    "d.warrantyDuration": "वारंटी अवधि",
+    "d.invoiceNo": "इनवॉइस नंबर",
+    "d.orderNo": "ऑर्डर नंबर",
+    "bill.months": "{n} महीने",
+    "bill.notSpecified": "बताई नहीं गई",
+    "bill.opening": "खुल रहा है…",
+    "bill.viewOriginal": "असली बिल देखें",
+    "bill.hideText": "बिल टेक्स्ट छिपाएं",
+    "bill.noFile": "इस बिल की असली फ़ाइल सेव नहीं है — यह ईमेल के टेक्स्ट से इम्पोर्ट हुआ था।",
+    "bill.originalSheet": "असली बिल · ईमेल से पढ़ा गया",
+    "bill.openError": "बिल फ़ाइल नहीं खुल पाई। कृपया फिर कोशिश करें।",
+    "bill.openErrorDetail": "बिल फ़ाइल नहीं खुल पाई — {detail}",
+    "bill.delete": "हटाएं",
+    "bill.saveChanges": "बदलाव सेव करें",
+    "bill.editDetails": "जानकारी बदलें",
+    "warranty.expiredAria": "वारंटी खत्म हो गई",
+    "warranty.daysLeftAria": "वारंटी के {n} दिन बचे",
+  },
+};
+let CURRENT_LANG = "en";
+try { CURRENT_LANG = localStorage.getItem("raseed_lang") === "hi" ? "hi" : "en"; } catch { /* private mode */ }
+function t(key, vars) {
+  let s = (STRINGS[CURRENT_LANG] && STRINGS[CURRENT_LANG][key]) || STRINGS.en[key] || key;
+  if (vars) for (const k of Object.keys(vars)) s = s.split(`{${k}}`).join(String(vars[k]));
+  return s;
+}
+// On-screen labels for values that stay English as data (they are
+// stored on bills / sent to the API as filter names).
+function statusLabel(status) {
+  const map = { "Active": "status.active", "Expiring Soon": "status.soon", "Expired": "status.expired", "No Warranty": "status.none" };
+  return map[status] ? t(map[status]) : (status || t("status.none"));
+}
+function catLabel(cat) {
+  if (!cat) return cat;
+  const k = `cat.${cat}`;
+  return (STRINGS[CURRENT_LANG] && STRINGS[CURRENT_LANG][k]) || STRINGS.en[k] || cat;
+}
+function filterLabel(f) {
+  const map = { "All Documents": "filter.all", "Uploaded Bills": "filter.uploaded", "Mail Bills": "filter.mail", "Needs Review": "filter.review", "Active Warranties": "filter.activeWarranties", "No Warranty": "filter.noWarranty", "Expiring Soon": "filter.expiringSoon", "Expired": "filter.expired" };
+  return map[f] ? t(map[f]) : f;
+}
+function navLabel(label) {
+  const map = { "Home": "nav.home", "My Bills": "nav.bills", "Warranty Tracker": "nav.warranty", "Reminders": "nav.reminders", "Settings": "nav.settings" };
+  return map[label] ? t(map[label]) : label;
+}
+function purposeLabel(p) {
+  const map = { "Personal bills": "purpose.personal", "Family bills": "purpose.family", "Business / shop bills": "purpose.business", "Tracking warranties": "purpose.warranties", "A bit of everything": "purpose.everything" };
+  return map[p] ? t(map[p]) : p;
+}
+
+// The EN | हिंदी switch — shown in the app top bar and on the
+// landing / login screens.
+function LanguageToggle({ lang, onChange }) {
+  return (
+    <div className="lang-toggle" role="group" aria-label={t("language")}>
+      <button type="button" className={lang === "en" ? "on" : ""} onClick={() => onChange("en")}>EN</button>
+      <button type="button" className={lang === "hi" ? "on" : ""} onClick={() => onChange("hi")}>हिंदी</button>
+    </div>
+  );
+}
 
 // Sign-in is remembered with a token kept in this browser, because the
 // login cookie alone is unreliable on phones: the website and the API are
@@ -91,7 +835,7 @@ function money(value) {
 }
 function Status({ status }) {
   const cls = status === "Active" ? "active" : status === "Expiring Soon" ? "soon" : status === "Expired" ? "expired" : "none";
-  return <span className={`status ${cls}`}>{cls === "active" && <span className="status-dot" />}{status || "No Warranty"}</span>;
+  return <span className={`status ${cls}`}>{cls === "active" && <span className="status-dot" />}{statusLabel(status)}</span>;
 }
 
 // Warranty countdown bar (Stitch design): fill colour follows the
@@ -110,7 +854,7 @@ function WarrantyBar({ bill }) {
   else pct = (left / 30) * 100;
   pct = Math.max(0, Math.min(100, Math.round(pct)));
   const cls = left < 0 || bill.warranty_status === "Expired" ? "expired" : bill.warranty_status === "Expiring Soon" || left <= 30 ? "soon" : "active";
-  return <span className={`warranty-bar ${cls}`} role="img" aria-label={left < 0 ? "Warranty expired" : `${left} days of warranty left`}><span style={{ width: `${pct}%` }} /></span>;
+  return <span className={`warranty-bar ${cls}`} role="img" aria-label={left < 0 ? t("warranty.expiredAria") : t("warranty.daysLeftAria", { n: left })}><span style={{ width: `${pct}%` }} /></span>;
 }
 
 const GMAIL_LOGO = "/gmail-logo.png"; // bundled official Gmail icon — always loads, even on slow networks
@@ -175,8 +919,8 @@ function BillLogo({ bill, hideBadge = false }) {
         ? <img className="bill-logo" src={src} alt="" loading="lazy" onError={() => setStage(s => (s === 0 && logoFallback && logoFallback !== logo) ? 1 : 2)} />
         : <span className="bill-logo bill-logo-default"><Receipt size={22} /></span>}
       {!hideBadge && (source === "gmail"
-        ? <span className="source-badge source-gmail" title="Imported from Gmail"><img src={GMAIL_LOGO} alt="Gmail" /></span>
-        : <span className="source-badge source-scan" title="Scanned / uploaded bill"><Camera size={9} /></span>)}
+        ? <span className="source-badge source-gmail" title={t("badge.gmail")}><img src={GMAIL_LOGO} alt="Gmail" /></span>
+        : <span className="source-badge source-scan" title={t("badge.scan")}><Camera size={9} /></span>)}
     </span>
   );
 }
@@ -215,7 +959,7 @@ function SplashScreen({ dark }) {
     <div className={`splash ${dark ? "dark" : ""}`}>
       <span className="brand-mark splash-mark"><ClipboardList size={30} strokeWidth={2.1} /></span>
       <span className="splash-name">रसीद</span>
-      <span className="splash-caption">YOUR PERSONAL BILL VAULT</span>
+      <span className="splash-caption">{t("brandCaption")}</span>
       <span className="splash-spinner" aria-hidden="true" />
     </div>
   );
@@ -230,7 +974,7 @@ function SplashScreen({ dark }) {
 // cannot tell them apart. The mode picks which form shows:
 // "signup" asks for a name as well, then the quick profile
 // questions run inside the app as before.
-function LoginPage({ authError, dark, mode, onBack, onAuthed }) {
+function LoginPage({ authError, dark, mode, onBack, onAuthed, lang, onLangChange }) {
   const signup = mode === "signup";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -241,10 +985,10 @@ function LoginPage({ authError, dark, mode, onBack, onAuthed }) {
   async function submitPassword(e) {
     e.preventDefault();
     setFormError("");
-    if (signup && !name.trim()) { setFormError("Please tell us your name."); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setFormError("Please enter a valid email address."); return; }
-    if (signup && password.length < 8) { setFormError("Your password needs at least 8 characters."); return; }
-    if (!signup && !password) { setFormError("Please enter your password."); return; }
+    if (signup && !name.trim()) { setFormError(t("err.nameRequired")); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setFormError(t("err.emailInvalid")); return; }
+    if (signup && password.length < 8) { setFormError(t("err.passwordShort")); return; }
+    if (!signup && !password) { setFormError(t("err.passwordRequired")); return; }
     setBusy(true);
     try {
       // Plain fetch, not apiFetch: a stored token must not ride
@@ -260,11 +1004,11 @@ function LoginPage({ authError, dark, mode, onBack, onAuthed }) {
           : { email: email.trim(), password }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Something went wrong. Please try again.");
+      if (!res.ok) throw new Error(data.detail || t("err.generic"));
       onAuthed(data);
     } catch (err) {
       setFormError(err.message === "Failed to fetch"
-        ? "Could not reach the server — it may be waking up. Please try again in a few seconds."
+        ? t("err.serverWake")
         : err.message);
     } finally { setBusy(false); }
   }
@@ -276,44 +1020,45 @@ function LoginPage({ authError, dark, mode, onBack, onAuthed }) {
           <span className="brand-mark"><ClipboardList size={25} strokeWidth={2.1} /></span>
           <span className="brand-name">रसीद</span>
         </div>
-        <div className="brand-caption">YOUR PERSONAL BILL VAULT</div>
-        <h1>Your personal bill vault</h1>
-        <p className="login-tagline">All your bills, warranties and purchases — safely kept in one smart place.</p>
+        <div className="brand-caption">{t("brandCaption")}</div>
+        <h1>{t("login.heroTitle")}</h1>
+        <p className="login-tagline">{t("login.tagline")}</p>
         <ul className="login-features">
-          <li><span className="login-feature-icon"><FileText size={19} /></span><span><b>Bill storage</b><small>Every receipt saved, searchable and always at hand.</small></span></li>
-          <li><span className="login-feature-icon"><ShieldCheck size={19} /></span><span><b>Warranty tracking</b><small>Know what is covered, and get reminded before it expires.</small></span></li>
-          <li><span className="login-feature-icon"><Mail size={19} /></span><span><b>Gmail auto-import</b><small>Invoice emails flow into your vault automatically.</small></span></li>
+          <li><span className="login-feature-icon"><FileText size={19} /></span><span><b>{t("login.featStorage")}</b><small>{t("login.featStorageSub")}</small></span></li>
+          <li><span className="login-feature-icon"><ShieldCheck size={19} /></span><span><b>{t("login.featWarranty")}</b><small>{t("login.featWarrantySub")}</small></span></li>
+          <li><span className="login-feature-icon"><Mail size={19} /></span><span><b>{t("login.featGmail")}</b><small>{t("login.featGmailSub")}</small></span></li>
         </ul>
-        <div className="login-brand-foot"><ShieldCheck size={15} /> Your bills, in one safe place</div>
+        <div className="login-brand-foot"><ShieldCheck size={15} /> {t("sidebar.safe")}</div>
       </section>
       <section className="login-side">
+        <div className="login-lang-row"><LanguageToggle lang={lang} onChange={onLangChange} /></div>
         <div className="login-card">
-          {onBack && <button className="login-back" onClick={onBack}>← Back to home</button>}
-          <h2>{signup ? "Create your account" : "Welcome back"}</h2>
+          {onBack && <button className="login-back" onClick={onBack}>{t("backHome")}</button>}
+          <h2>{signup ? t("signup.title") : t("login.title")}</h2>
           <p className="login-card-copy">{signup
-            ? "Sign up with your email to start your own bill vault — it takes a few seconds, and your bills stay private to your account."
-            : "Login to open your vault. Your bills stay private to your account — nothing is shared."}</p>
+            ? t("signup.copy")
+            : t("login.copy")}</p>
           {authError && <div className="error-box">{authError}</div>}
           <form className="auth-form login-form" onSubmit={submitPassword} noValidate>
             {signup && (
-              <label className="field"><span>Your name</span>
+              <label className="field"><span>{t("field.name")}</span>
                 <input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Urvi Garg" autoComplete="name" autoFocus />
               </label>
             )}
-            <label className="field"><span>Email</span>
+            <label className="field"><span>{t("field.email")}</span>
               <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" autoFocus={!signup} />
             </label>
-            <label className="field"><span>Password</span>
-              <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder={signup ? "At least 8 characters" : "Your password"} autoComplete={signup ? "new-password" : "current-password"} />
+            <label className="field"><span>{t("field.password")}</span>
+              <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder={signup ? t("password.phNew") : t("password.ph")} autoComplete={signup ? "new-password" : "current-password"} />
             </label>
             {formError && <div className="error-box">{formError}</div>}
-            <button className="primary-button auth-submit" type="submit" disabled={busy}>{busy ? (signup ? "Creating your account…" : "Logging in…") : (signup ? "Create account" : "Log in")}</button>
+            <button className="primary-button auth-submit" type="submit" disabled={busy}>{busy ? (signup ? t("signup.busy") : t("login.busy")) : (signup ? t("signup.cta") : t("login.cta"))}</button>
           </form>
-          <div className="login-divider"><span>or</span></div>
-          <a className="google-button" href={`${API}/api/auth/google`}><GoogleIcon /> Continue with Google</a>
+          <div className="login-divider"><span>{t("or")}</span></div>
+          <a className="google-button" href={`${API}/api/auth/google`}><GoogleIcon /> {t("continueGoogle")}</a>
           <p className="login-note">{signup
-            ? "Already have an account? Go back and tap Login. Signed up with Google before? Continue with Google — the same email is the same vault."
-            : "New to Raseed? Go back and tap Get Started — creating your account takes a few seconds, then three quick questions set up your vault."}</p>
+            ? t("signup.note")
+            : t("login.note")}</p>
           <div className="login-card-foot">रसीद <span>•</span> HAR BILL SAMBHAAL KE</div>
         </div>
       </section>
@@ -327,7 +1072,7 @@ function LoginPage({ authError, dark, mode, onBack, onAuthed }) {
 // sign-up mode. Signed-in users never see it; they go straight to
 // the dashboard. The visual is pure CSS — the same phone mock the
 // dashboard hero uses, with two floating status chips.
-function LandingPage({ dark, onLogin, onSignup }) {
+function LandingPage({ dark, onLogin, onSignup, lang, onLangChange }) {
   return (
     <div className={`landing-page ${dark ? "dark" : ""}`}>
       <header className="landing-nav">
@@ -337,25 +1082,26 @@ function LandingPage({ dark, onLogin, onSignup }) {
           <span className="landing-brand-word">Raseed</span>
         </div>
         <nav className="landing-links">
-          <a href="#features">Features</a>
-          <a href="#how-it-works">How it works</a>
+          <a href="#features">{t("landing.features")}</a>
+          <a href="#how-it-works">{t("landing.how")}</a>
         </nav>
         <div className="landing-nav-actions">
-          <button className="landing-login-btn" onClick={onLogin}>Login</button>
-          <button className="primary-button landing-cta" onClick={onSignup}>Get Started</button>
+          <LanguageToggle lang={lang} onChange={onLangChange} />
+          <button className="landing-login-btn" onClick={onLogin}>{t("landing.login")}</button>
+          <button className="primary-button landing-cta" onClick={onSignup}>{t("getStarted")}</button>
         </div>
       </header>
 
       <section className="landing-hero">
         <div className="landing-copy">
-          <div className="eyebrow">YOUR PERSONAL BILL VAULT</div>
-          <h1>Every bill. Every warranty. One vault.</h1>
-          <p>Raseed keeps your receipts safe, tracks every warranty, and reminds you before coverage ends — automatically.</p>
+          <div className="eyebrow">{t("brandCaption")}</div>
+          <h1>{t("landing.heroTitle")}</h1>
+          <p>{t("landing.heroCopy")}</p>
           <div className="landing-hero-actions">
-            <button className="primary-button" onClick={onSignup}>Get Started Free</button>
-            <button className="secondary-button landing-alt" onClick={onLogin}>I already have an account</button>
+            <button className="primary-button" onClick={onSignup}>{t("getStartedFree")}</button>
+            <button className="secondary-button landing-alt" onClick={onLogin}>{t("landing.haveAccount")}</button>
           </div>
-          <span className="landing-assure">Free to use · Google or email sign-in · Your bills stay private</span>
+          <span className="landing-assure">{t("landing.assure")}</span>
         </div>
         <div className="landing-visual" aria-hidden="true">
           <div className="hero-phone">
@@ -363,41 +1109,41 @@ function LandingPage({ dark, onLogin, onSignup }) {
             <b>रसीद</b>
             <span className="hero-check">✓</span>
           </div>
-          <div className="landing-chip landing-chip-a"><ShieldCheck size={15} /><span><b>Warranty active</b><small>214 days left</small></span></div>
-          <div className="landing-chip landing-chip-b"><Check size={15} /><span><b>Bill saved</b><small>Headphones · ₹2,499</small></span></div>
+          <div className="landing-chip landing-chip-a"><ShieldCheck size={15} /><span><b>{t("chip.warrantyActive")}</b><small>{t("chip.daysLeft", { n: 214 })}</small></span></div>
+          <div className="landing-chip landing-chip-b"><Check size={15} /><span><b>{t("chip.billSaved")}</b><small>Headphones · ₹2,499</small></span></div>
         </div>
       </section>
 
       <section className="landing-features" id="features">
         <div className="landing-feature-card">
           <span className="login-feature-icon"><Camera size={20} /></span>
-          <b>Smart Bill Storage</b>
-          <p>Snap or upload any receipt — OCR reads the product, seller, date and amount, and files it away for you.</p>
+          <b>{t("feat.storage.title")}</b>
+          <p>{t("feat.storage.copy")}</p>
         </div>
         <div className="landing-feature-card">
           <span className="login-feature-icon"><ShieldCheck size={20} /></span>
-          <b>Warranty Tracking</b>
-          <p>A live countdown on every warranty, with reminders 30, 7 and 1 day before it ends — never after.</p>
+          <b>{t("feat.warranty.title")}</b>
+          <p>{t("feat.warranty.copy")}</p>
         </div>
         <div className="landing-feature-card">
           <span className="login-feature-icon"><Mail size={20} /></span>
-          <b>Gmail Auto-Import</b>
-          <p>Connect Gmail once and invoice emails are saved straight into your vault, automatically.</p>
+          <b>{t("feat.gmail.title")}</b>
+          <p>{t("feat.gmail.copy")}</p>
         </div>
       </section>
 
       <section className="landing-how" id="how-it-works">
-        <h2>How it works</h2>
+        <h2>{t("landing.how")}</h2>
         <div className="landing-steps">
-          <div className="landing-step"><span className="landing-step-num">1</span><b>Upload or connect Gmail</b><p>Add bills by photo or PDF, or let your inbox do it for you.</p></div>
-          <div className="landing-step"><span className="landing-step-num">2</span><b>We extract &amp; track</b><p>Details and warranty dates are pulled out, organised and counted down.</p></div>
-          <div className="landing-step"><span className="landing-step-num">3</span><b>Get reminded in time</b><p>Warnings land before a warranty expires — while you can still use it.</p></div>
+          <div className="landing-step"><span className="landing-step-num">1</span><b>{t("how.1.title")}</b><p>{t("how.1.copy")}</p></div>
+          <div className="landing-step"><span className="landing-step-num">2</span><b>{t("how.2.title")}</b><p>{t("how.2.copy")}</p></div>
+          <div className="landing-step"><span className="landing-step-num">3</span><b>{t("how.3.title")}</b><p>{t("how.3.copy")}</p></div>
         </div>
       </section>
 
       <footer className="landing-footer">
         <span className="brand-mark landing-foot-mark"><ClipboardList size={17} strokeWidth={2.1} /></span>
-        <span>रसीद · Raseed — your bills, in one safe place.</span>
+        <span>रसीद · {t("landing.footer")}</span>
       </footer>
     </div>
   );
@@ -411,17 +1157,22 @@ function LandingPage({ dark, onLogin, onSignup }) {
 // attributes, measured with getBoundingClientRect, and the tooltip
 // flips above / below (or docks to an edge) to stay on screen.
 // ------------------------------------------------------------------
-const TOUR_STEPS = [
-  { target: "search", title: "Search your vault", text: "Find any bill in seconds — just type a product, brand or shop, and matches pop up as you type." },
-  { target: "sync", title: "Sync Gmail", text: "Connect Gmail once, and invoice emails land in your vault on their own. Tap this button anytime to fetch the latest bills." },
-  { target: "upload", title: "Scan / Upload Bill", text: "Bought something new? Tap here and drop a photo, PDF or screenshot of the bill — Raseed reads the details for you." },
-  { target: "stats", title: "Your vault at a glance", text: "Total bills, total spent and how many warranties are still active — always up to date, nothing to maintain." },
-  { target: "warranty-reminders", title: "Warranty Reminders", text: "Warranties ending soon appear here with their days left, so you can plan service or a replacement in time." },
-  { target: "nav-bills", title: "My Bills", text: "Every receipt you save lives here. Open any bill to see its file, amount and warranty details." },
-  { target: "nav-warranty", title: "Warranty Tracker", text: "One list for all your coverage — see what is still protected and what has already expired." },
-  { target: "nav-reminders", title: "Reminders", text: "Expiring-soon and expired warranties collect here, so nothing slips quietly past its last date." },
-  { target: "nav-settings", title: "Settings", text: "Theme, reminder preferences and your Gmail connection live here — connect or disconnect Gmail anytime. That's the tour — you're ready!" },
-];
+// Built fresh on every render so the steps follow the current
+// language — replaying the tour after a language switch shows the
+// new language, while the tour-done flag stays untouched.
+function buildTourSteps() {
+  return [
+    { target: "search", title: t("tour.s1.title"), text: t("tour.s1.text") },
+    { target: "sync", title: t("tour.s2.title"), text: t("tour.s2.text") },
+    { target: "upload", title: t("tour.s3.title"), text: t("tour.s3.text") },
+    { target: "stats", title: t("tour.s4.title"), text: t("tour.s4.text") },
+    { target: "warranty-reminders", title: t("tour.s5.title"), text: t("tour.s5.text") },
+    { target: "nav-bills", title: t("nav.bills"), text: t("tour.s6.text") },
+    { target: "nav-warranty", title: t("nav.warranty"), text: t("tour.s7.text") },
+    { target: "nav-reminders", title: t("nav.reminders"), text: t("tour.s8.text") },
+    { target: "nav-settings", title: t("nav.settings"), text: t("tour.s9.text") },
+  ];
+}
 
 function tourTargetEl(target) {
   return document.querySelector(`[data-tour="${target}"]`);
@@ -573,19 +1324,19 @@ function GuidedTour({ steps, dark, onFinish, onSkip, onAbort }) {
   const isLast = currentIndex >= list.length - 1;
 
   return (
-    <div className={`tour-root ${dark ? "dark" : ""}`} role="dialog" aria-modal="true" aria-label="Guided tour">
+    <div className={`tour-root ${dark ? "dark" : ""}`} role="dialog" aria-modal="true" aria-label={t("tour.aria")}>
       {spot && <div className="tour-spot" style={{ left: spot.x, top: spot.y, width: spot.w, height: spot.h }} />}
       <div className="tour-card" ref={cardRef} style={{ left, top }}>
         {showArrow && <span className={`tour-arrow ${placement}`} style={{ left: arrowLeft }} />}
-        <div className="tour-step-count">Step {currentIndex + 1} of {list.length}</div>
+        <div className="tour-step-count">{t("tour.stepOf", { a: currentIndex + 1, b: list.length })}</div>
         <h3>{step.title}</h3>
         <p>{step.text}</p>
         <div className="tour-dots">{list.map(s => <i key={s.target} className={s.target === currentKey ? "on" : ""} />)}</div>
         <div className="tour-actions">
-          <button className="tour-skip" onClick={onSkip}>Skip tour</button>
+          <button className="tour-skip" onClick={onSkip}>{t("tour.skip")}</button>
           <span className="tour-spacer" />
-          {currentIndex > 0 && <button className="tour-back" onClick={goBack}>Back</button>}
-          <button className="tour-next" onClick={goNext}>{isLast ? "Start using Raseed" : "Next"}</button>
+          {currentIndex > 0 && <button className="tour-back" onClick={goBack}>{t("tour.back")}</button>}
+          <button className="tour-next" onClick={goNext}>{isLast ? t("tour.finish") : t("tour.next")}</button>
         </div>
       </div>
     </div>
@@ -611,6 +1362,16 @@ function App() {
   const [notice, setNotice] = useState("");
   const [activeNav, setActiveNav] = useState("Home");
   const [dark, setDark] = useState(() => { try { return localStorage.getItem("raseed_dark") === "1"; } catch { return false; } });
+  // Language: App owns the choice; CURRENT_LANG is mirrored during
+  // render so every component (including the standalone landing /
+  // login pages and modals) reads the same language through t().
+  const [lang, setLang] = useState(CURRENT_LANG);
+  CURRENT_LANG = lang;
+  function changeLang(next) {
+    CURRENT_LANG = next;
+    try { localStorage.setItem("raseed_lang", next); } catch { /* storage unavailable */ }
+    setLang(next);
+  }
   const [remindersEnabled, setRemindersEnabled] = useState(true);
   const [reminders, setReminders] = useState(null); // null = reminders API unavailable; computed counts are the fallback
   const [gmailError, setGmailError] = useState("");
@@ -631,7 +1392,7 @@ function App() {
   // Until the sign-in check answers, greet neutrally: showing a name
   // here made it look as if the user was signed in, then "flip" to
   // Guest once the real answer arrived.
-  const firstName = auth?.profile?.name ? auth.profile.name.split(" ")[0] : guest ? "Guest" : "friend";
+  const firstName = auth?.profile?.name ? auth.profile.name.split(" ")[0] : guest ? t("guest") : t("friend");
 
   // While any popup is open, lock the page behind it: scrolling
   // over a bill popup must move the popup, never the list under it.
@@ -652,7 +1413,7 @@ function App() {
       const params = new URLSearchParams({ q: query, status: filter });
       const res = await apiFetch(`/api/bills?${params}`);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Could not load bills.");
+      if (!res.ok) throw new Error(data.detail || t("err.loadBills"));
       if (guestRef.current) { setBills([]); setSummaryBills([]); setError(""); return; }
       setBills(Array.isArray(data) ? data : []);
       setError("");
@@ -664,14 +1425,14 @@ function App() {
         if (allRes.ok && Array.isArray(allData)) setSummaryBills(allData);
       } catch { /* summary is best-effort */ }
     } catch (e) {
-      if (!quiet) setError(`${e.message}. Check that the backend is running and its URL is correct.`);
+      if (!quiet) setError(t("err.loadBillsSuffix", { msg: e.message }));
     } finally { if (!quiet) setLoading(false); }
   }
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.has("gmail_error")) {
-      setGmailError(`Google sign-in did not complete: ${params.get("gmail_error")}`);
+      setGmailError(t("gmail.signinError", { err: params.get("gmail_error") }));
       window.history.replaceState({}, "", window.location.pathname);
     }
   }, []);
@@ -746,9 +1507,9 @@ function App() {
   async function saveProfile(e) {
     e.preventDefault();
     setProfileError("");
-    if (!profileForm.name.trim()) { setProfileError("Please tell us your name."); return; }
+    if (!profileForm.name.trim()) { setProfileError(t("err.nameRequired")); return; }
     const age = parseInt(profileForm.age, 10);
-    if (!age || age < 5 || age > 120) { setProfileError("Please enter your age."); return; }
+    if (!age || age < 5 || age > 120) { setProfileError(t("err.age")); return; }
     setProfileSaving(true);
     try {
       const res = await apiFetch("/api/auth/profile", {
@@ -757,7 +1518,7 @@ function App() {
         body: JSON.stringify({ name: profileForm.name.trim(), purpose: profileForm.purpose, age }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Could not save your details.");
+      if (!res.ok) throw new Error(data.detail || t("err.profileSave"));
       writeAuthCache(data);
       setAuth(data);
       loadBills();
@@ -802,7 +1563,7 @@ function App() {
           s = await r.json();
         } catch { continue; }
         if (s.state === "running") {
-          setGmailResult(`Scanning your Gmail… checked ${s.checked} email${s.checked === 1 ? "" : "s"}, imported ${s.imported} new bill${s.imported === 1 ? "" : "s"} so far. New bills appear in your list below as they are found — no need to refresh.`);
+          setGmailResult(t("gmail.scanning", { checked: s.checked, s: s.checked === 1 ? "" : "s", imported: s.imported, s2: s.imported === 1 ? "" : "s" }));
           if (s.imported !== lastImported) {
             lastImported = s.imported;
             if (s.imported > 0) { setFilter("All Documents"); setQuery(""); await loadBills(); }
@@ -810,14 +1571,14 @@ function App() {
           continue;
         }
         if (s.state === "done") {
-          setGmailResult(`Checked ${s.checked} emails — imported ${s.imported} new bill${s.imported === 1 ? "" : "s"}${s.skipped ? `, skipped ${s.skipped} (already saved or not bills)` : ""}. ${s.note || ""}`);
+          setGmailResult(`${t("gmail.done", { checked: s.checked, imported: s.imported, s: s.imported === 1 ? "" : "s" })}${s.skipped ? t("gmail.skippedPart", { n: s.skipped }) : ""}. ${s.note || ""}`);
           if (s.imported > 0) { setFilter("All Documents"); setQuery(""); await loadBills(); }
         } else if (s.state === "error") {
           if (s.status_code === 401) {
             setGmailStatus({ connected: false, email: null });
-            setGmailResult("Your Gmail connection needs to be renewed — please connect Gmail again.");
+            setGmailResult(t("gmail.renew"));
           } else {
-            setGmailResult(s.detail || "Gmail import failed.");
+            setGmailResult(s.detail || t("gmail.failed"));
           }
         }
         break;
@@ -835,11 +1596,11 @@ function App() {
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
         setGmailStatus({ connected: false, email: null });
-        setGmailResult("Your Gmail connection needs to be renewed — please connect Gmail again.");
+        setGmailResult(t("gmail.renew"));
         return;
       }
-      if (!res.ok) throw new Error(data.detail || "Gmail import failed.");
-      setGmailResult("Starting your Gmail scan…");
+      if (!res.ok) throw new Error(data.detail || t("gmail.failed"));
+      setGmailResult(t("gmail.starting"));
       await pollGmailScan();
     } catch (e) {
       setGmailResult(e.message);
@@ -850,9 +1611,9 @@ function App() {
     try {
       const res = await apiFetch("/api/gmail/disconnect", { method: "POST" });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not disconnect Gmail.");
+      if (!res.ok) throw new Error(data.detail || t("gmail.disconnectFailed"));
       setGmailStatus({ connected: false, email: null });
-      setGmailResult("Gmail disconnected. Bills already imported stay in your vault — connect again any time to import more.");
+      setGmailResult(t("gmail.disconnected"));
     } catch (e) {
       setGmailResult(e.message);
     }
@@ -862,7 +1623,7 @@ function App() {
     try {
       const res = await apiFetch("/api/reminders");
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not load reminders.");
+      if (!res.ok) throw new Error(data.detail || t("err.remindersLoad"));
       setReminders(Array.isArray(data) ? data : Array.isArray(data.reminders) ? data.reminders : []);
     } catch { setReminders(null); /* API unavailable — the computed expiring-soon list below stays as the fallback */ }
   }
@@ -871,9 +1632,9 @@ function App() {
     try {
       const res = await apiFetch(`/api/reminders/${id}/dismiss`, { method: "POST" });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "Could not dismiss reminder.");
+      if (!res.ok) throw new Error(data.detail || t("err.dismissReminder"));
       setReminders(prev => (prev || []).filter(r => r.id !== id));
-      setNotice("Reminder dismissed.");
+      setNotice(t("notice.reminderDismissed"));
     } catch (e) { setNotice(e.message); }
   }
 
@@ -980,19 +1741,19 @@ function App() {
     body.append("extracted_text_override", form.extractedText || "");
     const res = await apiFetch("/api/bills", { method: "POST", body });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Upload failed.");
-    setNotice("Bill uploaded and saved successfully.");
+    if (!res.ok) throw new Error(data.detail || t("err.upload"));
+    setNotice(t("notice.billUploaded"));
     setUploadOpen(false); setFilter("All Documents"); setQuery("");
     await loadBills();
   }
 
   async function removeBill(bill) {
-    if (!window.confirm(`Delete "${bill.product}" and its stored file?`)) return;
+    if (!window.confirm(t("confirm.deleteBill", { product: bill.product }))) return;
     try {
       const res = await apiFetch(`/api/bills/${bill.id}`, { method: "DELETE" });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Could not delete bill.");
-      setSelectedBill(null); setNotice("Bill deleted."); await loadBills();
+      if (!res.ok) throw new Error(data.detail || t("err.deleteBill"));
+      setSelectedBill(null); setNotice(t("notice.billDeleted")); await loadBills();
     } catch (e) { setError(e.message); }
   }
 
@@ -1001,8 +1762,8 @@ function App() {
       method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(fields)
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Could not update bill.");
-    setSelectedBill(data); setNotice("Bill details updated."); await loadBills();
+    if (!res.ok) throw new Error(data.detail || t("err.updateBill"));
+    setSelectedBill(data); setNotice(t("notice.billUpdated")); await loadBills();
   }
 
   async function askAgent(e) {
@@ -1013,12 +1774,12 @@ function App() {
     try {
       const res = await apiFetch("/api/agent/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message, history: agentHistory }) });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "The agent could not answer.");
+      if (!res.ok) throw new Error(data.detail || t("err.agent"));
       setAgentAnswer(data.answer || "");
       setAgentBills(Array.isArray(data.bills) ? data.bills : []);
       setAgentHistory(h => [...h.slice(-2), { question: message, answer: String(data.answer || "").slice(0, 300) }]);
       if (data.tool === "check_all") await loadBills();
-    } catch (err) { setAgentAnswer(`Sorry \u2014 ${err.message}`); }
+    } catch (err) { setAgentAnswer(t("agent.sorry", { msg: err.message })); }
     finally { setAgentBusy(false); }
   }
 
@@ -1075,11 +1836,11 @@ function App() {
     let acc = 0; const parts = spending.map(([, v], i) => { const start = (acc / total) * 100; acc += v; return `${DONUT_COLORS[i % DONUT_COLORS.length]} ${start}% ${(acc / total) * 100}%`; });
     return `conic-gradient(${parts.join(", ")})`;
   }, [spending]);
-  const pageTitle = activeNav === "Home" ? (auth ? `Good evening, ${firstName}` : "Good evening") : activeNav;
-  const pageSubtitle = activeNav === "Home" ? "Every purchase, safely kept in one place." :
-    activeNav === "My Bills" ? "Find and manage all your purchase receipts." :
-    activeNav === "Warranty Tracker" ? "Know what is covered and what needs attention." :
-    activeNav === "Reminders" ? "Bills with warranties that need a little attention." : "Make Raseed work the way you like.";
+  const pageTitle = activeNav === "Home" ? (auth ? t("greetingName", { name: firstName }) : t("greeting")) : navLabel(activeNav);
+  const pageSubtitle = activeNav === "Home" ? t("sub.home") :
+    activeNav === "My Bills" ? t("sub.bills") :
+    activeNav === "Warranty Tracker" ? t("sub.warranty") :
+    activeNav === "Reminders" ? t("sub.reminders") : t("sub.settings");
 
   // Login-first: until the sign-in check answers, show only the
   // branded splash; a signed-out visitor gets the public landing
@@ -1092,9 +1853,9 @@ function App() {
     // A failed Google sign-in returns here carrying an error
     // message — go straight to the login page so it has context.
     if (authView === "landing" && !gmailError) {
-      return <LandingPage dark={dark} onLogin={() => setAuthView("login")} onSignup={() => setAuthView("signup")} />;
+      return <LandingPage dark={dark} lang={lang} onLangChange={changeLang} onLogin={() => setAuthView("login")} onSignup={() => setAuthView("signup")} />;
     }
-    return <LoginPage mode={authView === "signup" ? "signup" : "login"} authError={gmailError} dark={dark} onBack={() => setAuthView("landing")} onAuthed={handlePasswordAuth} />;
+    return <LoginPage mode={authView === "signup" ? "signup" : "login"} authError={gmailError} dark={dark} lang={lang} onLangChange={changeLang} onBack={() => setAuthView("landing")} onAuthed={handlePasswordAuth} />;
   }
 
   return (
@@ -1104,49 +1865,50 @@ function App() {
           <span className="brand-mark"><ClipboardList size={25} strokeWidth={2.1} /></span>
           <span className="brand-name">रसीद</span>
         </div>
-        <div className="brand-caption">YOUR PERSONAL BILL VAULT</div>
+        <div className="brand-caption">{t("brandCaption")}</div>
         <nav className="side-nav">
           {NAV.map(([Icon, label]) => (
             <button key={label} data-tour={TOUR_NAV_TARGETS[label]} className={`nav-item ${activeNav === label ? "selected" : ""}`} onClick={() => navigate(label)}>
-              <Icon size={19} /><span>{label}</span>
+              <Icon size={19} /><span>{navLabel(label)}</span>
             </button>
           ))}
         </nav>
         <div className="sidebar-note">
-          <p><b>Never lose a bill again!</b><br />You shop, we remember.</p>
+          <p><b>{t("sidebar.noteTitle")}</b><br />{t("sidebar.noteSub")}</p>
         </div>
-        <div className="sidebar-bottom"><ShieldCheck size={15} /> Your bills, in one safe place</div>
+        <div className="sidebar-bottom"><ShieldCheck size={15} /> {t("sidebar.safe")}</div>
       </aside>
 
       <main className="main-area">
         <header className="topbar">
           <div className="search-wrap">
-            <div className="searchbox" data-tour="search"><Search size={19} /><input value={query} onChange={e => setQuery(e.target.value)} onFocus={() => setSearchFocus(true)} onBlur={() => setTimeout(() => setSearchFocus(false), 150)} onKeyDown={e => { if (e.key === "Escape") setSearchFocus(false); }} placeholder="Search bills, products or brands..." />
-              {query && <button aria-label="Clear search" onClick={() => setQuery("")}><X size={16} /></button>}
+            <div className="searchbox" data-tour="search"><Search size={19} /><input value={query} onChange={e => setQuery(e.target.value)} onFocus={() => setSearchFocus(true)} onBlur={() => setTimeout(() => setSearchFocus(false), 150)} onKeyDown={e => { if (e.key === "Escape") setSearchFocus(false); }} placeholder={t("search.placeholder")} />
+              {query && <button aria-label={t("search.clear")} onClick={() => setQuery("")}><X size={16} /></button>}
             </div>
             {searchFocus && query.trim() && (
               <div className="search-results">
                 {searchMatches.length ? searchMatches.map(bill => (
                   <button key={bill.id} className="search-result" onMouseDown={e => { e.preventDefault(); setSelectedBill(bill); setQuery(""); setSearchFocus(false); }}>
                     <BillLogo bill={bill} hideBadge />
-                    <span className="sr-main"><b>{bill.product || bill.original_filename || "Untitled bill"}</b><small>{bill.seller || bill.category || "Purchase"} · {formatDate(bill.purchase_date)}</small></span>
+                    <span className="sr-main"><b>{bill.product || bill.original_filename || t("untitledBill")}</b><small>{bill.seller || (bill.category ? catLabel(bill.category) : t("purchase"))} · {formatDate(bill.purchase_date)}</small></span>
                     <span className="sr-amount">{money(bill.amount)}</span>
                   </button>
-                )) : <div className="search-none">No bills match “{query.trim()}”</div>}
+                )) : <div className="search-none">{t("search.none", { q: query.trim() })}</div>}
               </div>
             )}
           </div>
           <div className="top-actions">
+            <LanguageToggle lang={lang} onChange={changeLang} />
             {auth && !guest && gmailStatus !== null && (gmailStatus.connected
-              ? <button className="sync-gmail-btn" data-tour="sync" onClick={syncGmail} disabled={gmailImporting}><span className="gmail-logo-circle"><img src={GMAIL_LOGO} alt="Gmail" /></span>{gmailImporting ? "Syncing…" : "Sync Gmail"}</button>
-              : <a className="sync-gmail-btn" data-tour="sync" href={`${API}/api/auth/gmail/connect`}><span className="gmail-logo-circle"><img src={GMAIL_LOGO} alt="Gmail" /></span>Connect Gmail</a>)}
-            <button className="icon-button" title="Warranty reminders" onClick={() => navigate("Reminders")}><Bell size={20} />{remindersEnabled && reminderDue > 0 && <i />}</button>
+              ? <button className="sync-gmail-btn" data-tour="sync" onClick={syncGmail} disabled={gmailImporting}><span className="gmail-logo-circle"><img src={GMAIL_LOGO} alt="Gmail" /></span>{gmailImporting ? t("syncing") : t("syncGmail")}</button>
+              : <a className="sync-gmail-btn" data-tour="sync" href={`${API}/api/auth/gmail/connect`}><span className="gmail-logo-circle"><img src={GMAIL_LOGO} alt="Gmail" /></span>{t("connectGmail")}</a>)}
+            <button className="icon-button" title={t("bell.reminders")} onClick={() => navigate("Reminders")}><Bell size={20} />{remindersEnabled && reminderDue > 0 && <i />}</button>
             {auth === null
               ? <span style={{ display: "inline-block", width: 118, height: 40 }} />
               : guest
-              ? <a className="user-chip" href={`${API}/api/auth/google`}><span className="avatar"><LogIn size={15} /></span><span>Login</span></a>
-              : <button className="user-chip" onClick={() => navigate("Settings")}><span className="avatar">{firstName.charAt(0).toUpperCase()}</span><span>Hi, {firstName}</span><ChevronDown size={15} /></button>}
-            {auth?.connected && <button className="icon-button" title="Log out" aria-label="Log out" onClick={logout}><LogOut size={19} /></button>}
+              ? <a className="user-chip" href={`${API}/api/auth/google`}><span className="avatar"><LogIn size={15} /></span><span>{t("landing.login")}</span></a>
+              : <button className="user-chip" onClick={() => navigate("Settings")}><span className="avatar">{firstName.charAt(0).toUpperCase()}</span><span>{t("hiUser", { name: firstName })}</span><ChevronDown size={15} /></button>}
+            {auth?.connected && <button className="icon-button" title={t("logout")} aria-label={t("logout")} onClick={logout}><LogOut size={19} /></button>}
           </div>
         </header>
 
@@ -1157,7 +1919,7 @@ function App() {
         )}
 
         {notice && <div className="notice"><Check size={17} /><span>{notice}</span><button onClick={() => setNotice("")}><X size={16} /></button></div>}
-        {error && <div className="alert-error">{error}<button onClick={() => { setError(""); loadBills(); }}>Try again</button></div>}
+        {error && <div className="alert-error">{error}<button onClick={() => { setError(""); loadBills(); }}>{t("tryAgain")}</button></div>}
         {gmailError && <div className="alert-error">{gmailError}<button onClick={() => setGmailError("")}><X size={16} /></button></div>}
         {gmailResult && activeNav !== "My Bills" && <div className="notice"><Check size={17} /><span>{gmailResult}</span><button onClick={() => setGmailResult("")}><X size={16} /></button></div>}
 
@@ -1166,34 +1928,34 @@ function App() {
             <div className="home-left">
               <section className="hero-card">
                 <div className="hero-copy">
-                  <h1>{auth ? `Good evening, ${firstName}` : "Good evening"} 👋</h1>
-                  <p>All your bills, warranties and purchases in one smart place.</p>
+                  <h1>{auth ? t("greetingName", { name: firstName }) : t("greeting")} 👋</h1>
+                  <p>{t("hero.copy")}</p>
                   {auth !== null && (guest
-                    ? <a className="hero-pill hero-pill-link" href={`${API}/api/auth/google`}><LogIn size={17} /> Login to see your bills <span className="hero-go">→</span></a>
-                    : <button className="hero-pill" onClick={() => setUploadOpen(true)}><Upload size={16} /> Search or upload a bill… <span className="hero-go">→</span></button>)}
-                  <span className="hero-hand">Scan, Save, Stay worry-free!</span>
+                    ? <a className="hero-pill hero-pill-link" href={`${API}/api/auth/google`}><LogIn size={17} /> {t("hero.loginPill")} <span className="hero-go">→</span></a>
+                    : <button className="hero-pill" onClick={() => setUploadOpen(true)}><Upload size={16} /> {t("hero.uploadPill")} <span className="hero-go">→</span></button>)}
+                  <span className="hero-hand">{t("hero.hand")}</span>
                 </div>
                 <div className="hero-art"><div className="hero-phone"><span className="hero-phone-logo"><ClipboardList size={22} /></span><b>रसीद</b><span className="hero-check">✓</span></div></div>
               </section>
 
-              <section className="summary-grid" data-tour="stats" aria-label="Your bill summary">
-                <div className="summary-card"><span className="stat-tile" style={{ background: "#efeaff" }}>📄</span><div><small>Total Bills</small><b>{counts.all}</b><span>saved in your vault</span></div></div>
-                <div className="summary-card"><span className="stat-tile" style={{ background: "#ffe4ec" }}>👛</span><div><small>Total Spent</small><b>{money(counts.totalSpent || null)}</b><span>across {counts.all} bills</span></div></div>
-                <div className="summary-card"><span className="stat-tile" style={{ background: "#dcfce7" }}>🛡️</span><div><small>Active Warranties</small><b>{counts.active}</b><span>currently covered</span></div></div>
-                <div className="summary-card"><span className="stat-tile" style={{ background: "#ffedd5" }}>⌛</span><div><small>Expiring Soon</small><b>{counts.soon}</b><span>in next 30 days</span></div></div>
+              <section className="summary-grid" data-tour="stats" aria-label={t("stat.summaryAria")}>
+                <div className="summary-card"><span className="stat-tile" style={{ background: "#efeaff" }}>📄</span><div><small>{t("stat.totalBills")}</small><b>{counts.all}</b><span>{t("stat.savedInVault")}</span></div></div>
+                <div className="summary-card"><span className="stat-tile" style={{ background: "#ffe4ec" }}>👛</span><div><small>{t("stat.totalSpent")}</small><b>{money(counts.totalSpent || null)}</b><span>{t("stat.acrossBills", { n: counts.all })}</span></div></div>
+                <div className="summary-card"><span className="stat-tile" style={{ background: "#dcfce7" }}>🛡️</span><div><small>{t("stat.activeWarranties")}</small><b>{counts.active}</b><span>{t("stat.currentlyCovered")}</span></div></div>
+                <div className="summary-card"><span className="stat-tile" style={{ background: "#ffedd5" }}>⌛</span><div><small>{t("stat.expiringSoon")}</small><b>{counts.soon}</b><span>{t("stat.inNext30")}</span></div></div>
               </section>
 
               <section className="panel home-bills">
-                <div className="panel-heading"><div><h2>Recent Bills</h2></div><button className="text-button view-all" onClick={() => navigate("My Bills")}>View all</button></div>
-                {guest ? <div className="empty-state"><div className="empty-icon"><FileText size={27} /></div><b>Login to see your bills</b><span>Your vault is personal — your bills appear here only after you login.</span><a className="primary-button" href={`${API}/api/auth/google`}><LogIn size={17} /> Login with Google</a></div>
-                  : recentBills.length === 0 ? <div className="empty-state"><div className="empty-icon"><FileText size={27} /></div><b>No bills here yet</b><span>Upload your first receipt and it will appear here.</span><button className="primary-button" onClick={() => setUploadOpen(true)}><Plus size={17} /> Add a bill</button></div>
+                <div className="panel-heading"><div><h2>{t("recentBills")}</h2></div><button className="text-button view-all" onClick={() => navigate("My Bills")}>{t("viewAll")}</button></div>
+                {guest ? <div className="empty-state"><div className="empty-icon"><FileText size={27} /></div><b>{t("hero.loginPill")}</b><span>{t("empty.vaultPersonal")}</span><a className="primary-button" href={`${API}/api/auth/google`}><LogIn size={17} /> {t("loginWithGoogle")}</a></div>
+                  : recentBills.length === 0 ? <div className="empty-state"><div className="empty-icon"><FileText size={27} /></div><b>{t("empty.noBillsTitle")}</b><span>{t("empty.noBillsSub")}</span><button className="primary-button" onClick={() => setUploadOpen(true)}><Plus size={17} /> {t("addBill")}</button></div>
                   : <div className="bill-list">{recentBills.map(bill => { const info = companyInfo(bill); const cc = CAT_COLORS[bill.category] || CAT_COLORS.Other; return (
                       <button className="bill-row home-row" key={bill.id} onClick={() => setSelectedBill(bill)}>
                         <BillLogo bill={bill} />
-                        <span className="bill-main"><b>{bill.seller || bill.product || "Untitled bill"}</b><small>{bill.product || bill.category || "Purchase"}{info.about ? ` · ${info.about}` : ""}</small></span>
+                        <span className="bill-main"><b>{bill.seller || bill.product || t("untitledBill")}</b><small>{bill.product || (bill.category ? catLabel(bill.category) : t("purchase"))}{info.about ? ` · ${info.about}` : ""}</small></span>
                         <span className="bill-date">{formatDate(bill.purchase_date)}</span>
                         <span className="bill-amt">{money(bill.amount)}</span>
-                        <span className="cat-chip" style={{ background: cc[0], color: cc[1] }}>{bill.category || "Other"}</span>
+                        <span className="cat-chip" style={{ background: cc[0], color: cc[1] }}>{catLabel(bill.category || "Other")}</span>
                         <span className="row-arrow"><ChevronDown size={17} /></span>
                       </button>); })}
                     </div>}
@@ -1202,24 +1964,24 @@ function App() {
 
             <div className="home-right">
               {guest
-                ? <section className="upload-card"><span className="upload-cam">📷</span><b>Scan / Upload Bill</b><span>Login first — your bills are saved to your own vault.</span></section>
-                : <button className="upload-card" data-tour="upload" onClick={() => setUploadOpen(true)}><span className="upload-cam">📷</span><b>Scan / Upload Bill</b><span>Drag &amp; drop or click to upload</span><small>Supports images, PDFs and screenshots</small></button>}
+                ? <section className="upload-card"><span className="upload-cam">📷</span><b>{t("uploadCard.title")}</b><span>{t("uploadCard.guestSub")}</span></section>
+                : <button className="upload-card" data-tour="upload" onClick={() => setUploadOpen(true)}><span className="upload-cam">📷</span><b>{t("uploadCard.title")}</b><span>{t("uploadCard.sub")}</span><small>{t("uploadCard.small")}</small></button>}
               <section className="panel rail-card" data-tour="warranty-reminders">
-                <div className="panel-heading"><div><h2>Warranty Reminders</h2></div><button className="text-button view-all" onClick={() => navigate("Reminders")}>View all</button></div>
-                {warrantyBills.length === 0 ? <p className="rail-empty">No warranties yet — bills with a warranty will show here with their days left.</p>
+                <div className="panel-heading"><div><h2>{t("bell.reminders")}</h2></div><button className="text-button view-all" onClick={() => navigate("Reminders")}>{t("viewAll")}</button></div>
+                {warrantyBills.length === 0 ? <p className="rail-empty">{t("rail.warrantyEmpty")}</p>
                   : warrantyBills.map(bill => { const left = daysLeft(bill.warranty_end); return (
                     <button className="wrow" key={bill.id} onClick={() => setSelectedBill(bill)}>
                       <BillLogo bill={bill} hideBadge />
-                      <span className="bill-main"><b>{bill.product || bill.seller || "Bill"}</b><small>{bill.warranty_lifetime ? "Lifetime warranty" : left !== null && left < 0 ? `Expired on ${formatDate(bill.warranty_end)}` : `Expires on ${formatDate(bill.warranty_end)}`}</small></span>
-                      <span className={`days-pill ${bill.warranty_lifetime ? "green" : left !== null && left < 0 ? "pink" : left !== null && left <= 30 ? "amber" : "green"}`}>{bill.warranty_lifetime ? "Lifetime" : left === null ? "—" : left < 0 ? "Expired" : `${left} days left`}</span>
+                      <span className="bill-main"><b>{bill.product || bill.seller || t("untitledBill")}</b><small>{bill.warranty_lifetime ? t("rail.lifetimeWarranty") : left !== null && left < 0 ? t("rail.expiredOn", { date: formatDate(bill.warranty_end) }) : t("rail.expiresOn", { date: formatDate(bill.warranty_end) })}</small></span>
+                      <span className={`days-pill ${bill.warranty_lifetime ? "green" : left !== null && left < 0 ? "pink" : left !== null && left <= 30 ? "amber" : "green"}`}>{bill.warranty_lifetime ? t("pill.lifetime") : left === null ? "—" : left < 0 ? t("status.expired") : t("chip.daysLeft", { n: left })}</span>
                     </button>); })}
               </section>
               <section className="panel rail-card">
-                <div className="panel-heading"><div><h2>Your Spending</h2></div><span className="rail-select">All time</span></div>
-                {spending.length === 0 ? <p className="rail-empty">No spending yet — add bills and your spending chart will appear here.</p>
-                  : <div className="donut-wrap"><div className="donut" style={{ background: donutGradient }}><div className="donut-hole"><b>{money(counts.totalSpent || null)}</b><span>Total</span></div></div>
-                    <div className="donut-legend">{spending.slice(0, 4).map(([cat, amt], i) => <div className="lrow" key={cat}><i style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} /><span className="lrow-name">{cat}</span><span className="lrow-pct">{counts.totalSpent ? Math.round((amt / counts.totalSpent) * 100) : 0}%</span><b>{money(amt)}</b></div>)}</div></div>}
-                {spending.length > 4 && <button className="see-more-btn" onClick={() => setSpendingOpen(true)}>See more · {spending.length - 4} more {spending.length - 4 === 1 ? "category" : "categories"}</button>}
+                <div className="panel-heading"><div><h2>{t("spending.title")}</h2></div><span className="rail-select">{t("spending.allTime")}</span></div>
+                {spending.length === 0 ? <p className="rail-empty">{t("spending.empty")}</p>
+                  : <div className="donut-wrap"><div className="donut" style={{ background: donutGradient }}><div className="donut-hole"><b>{money(counts.totalSpent || null)}</b><span>{t("spending.total")}</span></div></div>
+                    <div className="donut-legend">{spending.slice(0, 4).map(([cat, amt], i) => <div className="lrow" key={cat}><i style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} /><span className="lrow-name">{catLabel(cat)}</span><span className="lrow-pct">{counts.totalSpent ? Math.round((amt / counts.totalSpent) * 100) : 0}%</span><b>{money(amt)}</b></div>)}</div></div>}
+                {spending.length > 4 && <button className="see-more-btn" onClick={() => setSpendingOpen(true)}>{t("spending.seeMore", { n: spending.length - 4, cats: spending.length - 4 === 1 ? t("spending.category") : t("spending.categories") })}</button>}
               </section>
             </div>
           </div>
@@ -1227,68 +1989,104 @@ function App() {
 
         {activeNav === "Settings" && (
           <section className="panel settings-panel">
-            <div className="panel-heading"><div><h2>Preferences</h2><p>Simple controls for your Raseed workspace.</p></div></div>
-            <div className="setting-row"><div className="setting-symbol"><Bell size={19} /></div><div className="setting-copy"><b>Warranty reminders</b><span>Show bills whose warranty is expiring soon.</span></div><button className={`toggle ${remindersEnabled ? "on" : ""}`} onClick={() => { setRemindersEnabled(v => !v); setNotice(`Warranty reminders ${remindersEnabled ? "paused" : "enabled"}.`); }} aria-label="Toggle reminders"><span /></button></div>
-            <div className="setting-row"><div className="setting-symbol"><Moon size={19} /></div><div className="setting-copy"><b>Appearance</b><span>Switch between light and dark themes.</span></div><button className="soft-button" onClick={() => { const next = !dark; setDark(next); try { localStorage.setItem("raseed_dark", next ? "1" : "0"); } catch { /* storage unavailable */ } }}>{dark ? <Sun size={16} /> : <Moon size={16} />}{dark ? "Light mode" : "Dark mode"}</button></div>
-            <div className="setting-row"><div className="setting-symbol"><Sparkles size={19} /></div><div className="setting-copy"><b>Guided tour</b><span>Replay the quick walkthrough — search, Gmail sync, uploads, warranties and reminders, one step at a time.</span></div><button className="soft-button" onClick={startTour}>Replay tour</button></div>
-            <div className="setting-row"><div className="setting-symbol"><ShieldCheck size={19} /></div><div className="setting-copy"><b>File storage</b><span>Uploads are sent to your backend; Cloudinary credentials stay server-side.</span></div></div>
+            <div className="panel-heading"><div><h2>{t("settings.preferences")}</h2><p>{t("settings.preferencesSub")}</p></div></div>
+            <div className="setting-row"><div className="setting-symbol"><Bell size={19} /></div><div className="setting-copy"><b>{t("bell.reminders")}</b><span>{t("settings.remindersSub")}</span></div><button className={`toggle ${remindersEnabled ? "on" : ""}`} onClick={() => { setRemindersEnabled(v => !v); setNotice(remindersEnabled ? t("settings.remindersPaused") : t("settings.remindersEnabled")); }} aria-label={t("settings.toggleReminders")}><span /></button></div>
+            <div className="setting-row"><div className="setting-symbol"><Moon size={19} /></div><div className="setting-copy"><b>{t("settings.appearance")}</b><span>{t("settings.appearanceSub")}</span></div><button className="soft-button" onClick={() => { const next = !dark; setDark(next); try { localStorage.setItem("raseed_dark", next ? "1" : "0"); } catch { /* storage unavailable */ } }}>{dark ? <Sun size={16} /> : <Moon size={16} />}{dark ? t("settings.lightMode") : t("settings.darkMode")}</button></div>
+            <div className="setting-row"><div className="setting-symbol"><Languages size={19} /></div><div className="setting-copy"><b>{t("language")}</b><span>{t("settings.languageSub")}</span></div><LanguageToggle lang={lang} onChange={changeLang} /></div>
+            <div className="setting-row"><div className="setting-symbol"><Sparkles size={19} /></div><div className="setting-copy"><b>{t("settings.tour")}</b><span>{t("settings.tourSub")}</span></div><button className="soft-button" onClick={startTour}>{t("settings.replayTour")}</button></div>
+            <div className="setting-row"><div className="setting-symbol"><ShieldCheck size={19} /></div><div className="setting-copy"><b>{t("settings.storage")}</b><span>{t("settings.storageSub")}</span></div></div>
             {auth?.connected && (
-              <div className="setting-row"><div className="setting-symbol"><Mail size={19} /></div><div className="setting-copy"><b>Gmail import</b><span>{gmailStatus?.connected ? `Connected (${gmailStatus.email}) — import invoice emails into your vault.` : "Connect Gmail to import invoice emails automatically."}</span></div>{gmailStatus?.connected ? <><button className="soft-button" onClick={syncGmail} disabled={gmailImporting}>{gmailImporting ? "Scanning…" : "Import bills"}</button><button className="soft-button" onClick={disconnectGmail} disabled={gmailImporting}>Disconnect</button></> : <a className="soft-button" href={`${API}/api/auth/gmail/connect`}>Connect Gmail</a>}</div>
+              <div className="setting-row"><div className="setting-symbol"><Mail size={19} /></div><div className="setting-copy"><b>{t("settings.gmail")}</b><span>{gmailStatus?.connected ? t("settings.gmailConnected", { email: gmailStatus.email }) : t("settings.gmailDisconnected")}</span></div>{gmailStatus?.connected ? <><button className="soft-button" onClick={syncGmail} disabled={gmailImporting}>{gmailImporting ? t("settings.scanning") : t("settings.importBills")}</button><button className="soft-button" onClick={disconnectGmail} disabled={gmailImporting}>{t("settings.disconnect")}</button></> : <a className="soft-button" href={`${API}/api/auth/gmail/connect`}>{t("connectGmail")}</a>}</div>
             )}
             {auth?.connected && (
-              <div className="setting-row"><div className="setting-symbol"><UserRound size={19} /></div><div className="setting-copy"><b>{auth.profile?.name || "Your account"}</b><span>{auth.email}{auth.profile?.purpose ? ` · ${auth.profile.purpose}` : ""}{auth.profile?.age ? ` · Age ${auth.profile.age}` : ""}</span></div><button className="soft-button" onClick={logout}><LogOut size={16} /> Log out</button></div>
+              <div className="setting-row"><div className="setting-symbol"><UserRound size={19} /></div><div className="setting-copy"><b>{auth.profile?.name || t("settings.yourAccount")}</b><span>{auth.email}{auth.profile?.purpose ? ` · ${purposeLabel(auth.profile.purpose)}` : ""}{auth.profile?.age ? ` · ${t("settings.age", { age: auth.profile.age })}` : ""}</span></div><button className="soft-button" onClick={logout}><LogOut size={16} /> {t("logout")}</button></div>
             )}
           </section>
         )}
 
-        {activeNav !== "Settings" && activeNav !== "Home" && (
+        {activeNav === "Reminders" && (
           <section className="panel bills-panel">
             <div className="panel-heading">
-              <div><div className="eyebrow">{activeNav === "Home" ? "YOUR COLLECTION" : "MANAGE YOUR RECEIPTS"}</div><h2>{activeNav === "Home" ? "Recently added bills" : activeNav === "My Bills" ? "My Bills" : activeNav === "Warranty Tracker" ? "Warranty overview" : "Upcoming warranty reminders"}</h2><p>{activeNav === "Warranty Tracker" ? "Warranty details are shown here, not on the home page." : activeNav === "Reminders" ? "Items marked expiring soon are listed first." : "Open a bill to view or update its details."}</p></div>
+              <div><div className="eyebrow">{t("panel.eyebrowManage")}</div><h2>{t("panel.upcomingReminders")}</h2><p>{t("panel.remindersSub")}</p></div>
+            </div>
+            <div className="list-toolbar">
+              <div className="filter-tabs">{(NAV_FILTERS["Reminders"] || []).map(f => <button key={f} className={filter === f ? "active" : ""} onClick={() => setFilter(f)}>{filterLabel(f)}</button>)}</div>
+              <button className="sort-button" onClick={loadReminders}><RefreshCw size={15} /> {t("refresh")}</button>
+            </div>
+            {reminders === null ? (
+              // Reminders API unavailable — fall back to the bills
+              // themselves, already filtered by the server for this
+              // view (Expiring Soon / Expired tabs above).
+              loading ? <div className="empty-state"><RefreshCw className="spin" size={24} /><b>{t("loading.bills")}</b></div> :
+              visibleBills.length === 0 ? <div className="empty-state"><div className="empty-icon"><Bell size={27} /></div><b>{t("reminders.emptyTitle")}</b><span>{t("reminders.emptySub")}</span></div> :
+              <div className="bill-list">
+                {visibleBills.map(bill => { const info = companyInfo(bill); return <button className="bill-row" key={bill.id} onClick={() => setSelectedBill(bill)}>
+                  <BillLogo bill={bill} />
+                  <span className="bill-main"><b>{bill.product || bill.original_filename || t("untitledBill")}</b><small>{bill.seller || (bill.category ? catLabel(bill.category) : t("purchase"))}{info.about ? ` · ${info.about}` : ""} · {formatDate(bill.purchase_date)}</small></span>
+                  <span className="bill-meta"><small>{t("bill.amount")}</small><b>{money(bill.amount)}</b></span>
+                  <span className="bill-meta warranty-info"><small>{t("bill.warrantyEnds")}</small><b>{bill.warranty_lifetime ? t("bill.neverLifetime") : formatDate(bill.warranty_end)}</b><WarrantyBar bill={bill} /></span>
+                  <Status status={bill.warranty_status} />
+                  <span className="row-arrow"><ChevronDown size={17} /></span>
+                </button>; })}
+              </div>
+            ) : (() => {
+              // The persisted reminders are this screen's one job:
+              // the tabs only split them into still-covered vs gone.
+              const shown = reminders.filter(r => {
+                const gone = r.days_left !== null && r.days_left !== undefined && r.days_left < 0;
+                return filter === "Expired" ? gone : !gone;
+              });
+              return shown.length === 0 ? <div className="empty-state"><div className="empty-icon"><Bell size={27} /></div><b>{t("reminders.emptyTitle")}</b><span>{t("reminders.emptySub")}</span></div> : (
+              <div className="bill-list">
+                {shown.map(r => (
+                  <div className="bill-row" key={r.id}>
+                    <span className="bill-main"><b>{r.product || t("untitledBill")}</b><small>{r.seller || t("purchase")} · {t("reminder.warrantyEnds", { date: formatDate(r.warranty_end) })}</small></span>
+                    <span className="bill-meta"><small>{t("reminder.label")}</small><b>{r.threshold_days > 0 ? t("reminder.dayWarning", { n: r.threshold_days }) : t("reminder.expiryDay")}</b></span>
+                    <span className="bill-meta warranty-info"><small>{t("reminder.daysLeft")}</small><b>{r.days_left === null || r.days_left === undefined ? "—" : r.days_left < 0 ? t("status.expired") : `${r.days_left}`}</b></span>
+                    <button className="soft-button" onClick={() => dismissReminder(r.id)}>{t("dismiss")}</button>
+                  </div>
+                ))}
+              </div>);
+            })()}
+          </section>
+        )}
+
+        {(activeNav === "My Bills" || activeNav === "Warranty Tracker") && (
+          <section className="panel bills-panel">
+            <div className="panel-heading">
+              <div><div className="eyebrow">{t("panel.eyebrowManage")}</div><h2>{activeNav === "My Bills" ? t("nav.bills") : t("panel.warrantyOverview")}</h2><p>{activeNav === "Warranty Tracker" ? t("panel.warrantySub") : t("panel.openBillSub")}</p></div>
             </div>
             {activeNav === "My Bills" && (gmailImporting || gmailResult) && (
               <div className={`scan-banner ${gmailImporting ? "scanning" : "done"}`}>
                 <span className="gmail-logo-circle"><img src={GMAIL_LOGO} alt="Gmail" /></span>
                 {gmailImporting && <RefreshCw className="spin" size={17} />}
-                <span>{gmailResult || "Scanning your Gmail…"}</span>
+                <span>{gmailResult || t("gmail.starting")}</span>
               </div>
             )}
             {activeNav === "My Bills" && !guest && (
               <div className="agent-card">
-                <div className="agent-head"><Sparkles size={17} /><b>Ask Raseed</b><span>Your bill agent — it searches, totals and checks your vault for you.</span></div>
+                <div className="agent-head"><Sparkles size={17} /><b>{t("agent.title")}</b><span>{t("agent.sub")}</span></div>
                 <form className="agent-form" onSubmit={askAgent}>
-                  <input value={agentQ} onChange={e => { setAgentQ(e.target.value); if (agentAnswer || agentBills.length) { setAgentAnswer(""); setAgentBills([]); setAgentShowAll(false); } }} placeholder="Try: How much did I spend on food? · Which bills need review? · Check all my bills" />
-                  <button className="primary-button" type="submit" disabled={agentBusy}>{agentBusy ? "Thinking\u2026" : "Ask"}</button>
+                  <input value={agentQ} onChange={e => { setAgentQ(e.target.value); if (agentAnswer || agentBills.length) { setAgentAnswer(""); setAgentBills([]); setAgentShowAll(false); } }} placeholder={t("agent.placeholder")} />
+                  <button className="primary-button" type="submit" disabled={agentBusy}>{agentBusy ? t("agent.thinking") : t("agent.ask")}</button>
                 </form>
                 {agentAnswer && <div className="agent-answer">{agentAnswer}</div>}
-                {agentBills.length > 0 && <div className="agent-bills">{(agentShowAll ? agentBills : agentBills.slice(0, 10)).map(b => <button key={b.id} className="agent-bill-chip" onClick={() => setSelectedBill(b)}>{b.product || b.seller || "Bill"}{b.amount ? ` \u00b7 ${money(b.amount)}` : ""}{b.needs_review ? " \u00b7 Needs review" : ""}</button>)}</div>}
-                {agentBills.length > 10 && <button type="button" className="agent-more-btn" onClick={() => setAgentShowAll(v => !v)}>{agentShowAll ? "Show less" : `Show all ${agentBills.length} bills`}</button>}
-              </div>
-            )}
-            {activeNav === "Reminders" && reminders && reminders.length > 0 && (
-              <div className="bill-list" style={{ marginBottom: 16 }}>
-                {reminders.map(r => (
-                  <div className="bill-row" key={r.id}>
-                    <span className="bill-main"><b>{r.product || "Bill"}</b><small>{r.seller || "Purchase"} · Warranty ends {formatDate(r.warranty_end)}</small></span>
-                    <span className="bill-meta"><small>REMINDER</small><b>{r.threshold_days > 0 ? `${r.threshold_days}-day warning` : "Expiry day"}</b></span>
-                    <span className="bill-meta warranty-info"><small>DAYS LEFT</small><b>{r.days_left === null || r.days_left === undefined ? "—" : r.days_left < 0 ? "Expired" : `${r.days_left}`}</b></span>
-                    <button className="soft-button" onClick={() => dismissReminder(r.id)}>Dismiss</button>
-                  </div>
-                ))}
+                {agentBills.length > 0 && <div className="agent-bills">{(agentShowAll ? agentBills : agentBills.slice(0, 10)).map(b => <button key={b.id} className="agent-bill-chip" onClick={() => setSelectedBill(b)}>{b.product || b.seller || t("untitledBill")}{b.amount ? ` \u00b7 ${money(b.amount)}` : ""}{b.needs_review ? ` · ${t("review.chip")}` : ""}</button>)}</div>}
+                {agentBills.length > 10 && <button type="button" className="agent-more-btn" onClick={() => setAgentShowAll(v => !v)}>{agentShowAll ? t("agent.showLess") : t("agent.showAll", { n: agentBills.length })}</button>}
               </div>
             )}
             <div className="list-toolbar">
-              <div className="filter-tabs">{(NAV_FILTERS[activeNav] || []).map(f => <button key={f} className={filter === f ? "active" : ""} onClick={() => setFilter(f)}>{f === "Needs Review" && counts.review ? `${f} (${counts.review})` : f}</button>)}</div>
-              <button className="sort-button" onClick={loadBills}><RefreshCw size={15} /> Refresh</button>
+              <div className="filter-tabs">{(NAV_FILTERS[activeNav] || []).map(f => <button key={f} className={filter === f ? "active" : ""} onClick={() => setFilter(f)}>{f === "Needs Review" && counts.review ? `${filterLabel(f)} (${counts.review})` : filterLabel(f)}</button>)}</div>
+              <button className="sort-button" onClick={loadBills}><RefreshCw size={15} /> {t("refresh")}</button>
             </div>
-            {loading ? <div className="empty-state"><RefreshCw className="spin" size={24} /><b>Loading your bills…</b></div> :
-              visibleBills.length === 0 ? <div className="empty-state"><div className="empty-icon"><FileText size={27} /></div><b>{guest ? "Login to see your bills" : query ? "No matching bills" : filter !== "All Documents" ? "No bills in this view" : "No bills here yet"}</b><span>{guest ? "Your vault is personal — your bills appear here only after you login." : query ? "Try a different search." : filter !== "All Documents" ? `You have ${counts.all} bill${counts.all === 1 ? "" : "s"} saved, but none match “${filter}” right now.` : "Upload your first receipt and it will appear here."}</span>{guest ? <a className="primary-button" href={`${API}/api/auth/google`}><LogIn size={17} /> Login with Google</a> : filter !== "All Documents" || query ? <button className="primary-button" onClick={() => { setQuery(""); navigate("My Bills"); }}>Show all documents</button> : <button className="primary-button" onClick={() => setUploadOpen(true)}><Plus size={17} /> Add a bill</button>}</div> :
+            {loading ? <div className="empty-state"><RefreshCw className="spin" size={24} /><b>{t("loading.bills")}</b></div> :
+              visibleBills.length === 0 ? <div className="empty-state"><div className="empty-icon"><FileText size={27} /></div><b>{guest ? t("hero.loginPill") : query ? t("empty.noMatchTitle") : filter !== "All Documents" ? t("empty.filterTitle") : t("empty.noBillsTitle")}</b><span>{guest ? t("empty.vaultPersonal") : query ? t("empty.noMatchSub") : filter !== "All Documents" ? t("empty.filterSub", { n: counts.all, s: lang === "hi" ? "" : counts.all === 1 ? "" : "s", filter: filterLabel(filter) }) : t("empty.noBillsSub")}</span>{guest ? <a className="primary-button" href={`${API}/api/auth/google`}><LogIn size={17} /> {t("loginWithGoogle")}</a> : filter !== "All Documents" || query ? <button className="primary-button" onClick={() => { setQuery(""); navigate("My Bills"); }}>{t("showAllDocs")}</button> : <button className="primary-button" onClick={() => setUploadOpen(true)}><Plus size={17} /> {t("addBill")}</button>}</div> :
               <div className="bill-list">
                 {visibleBills.map(bill => { const info = companyInfo(bill); return <button className="bill-row" key={bill.id} onClick={() => setSelectedBill(bill)}>
                   <BillLogo bill={bill} />
-                  <span className="bill-main"><b>{bill.product || bill.original_filename || "Untitled bill"}{bill.needs_review ? <span className="review-chip">Needs review</span> : null}</b><small>{bill.seller || bill.category || "Purchase"}{info.about ? ` · ${info.about}` : ""} · {formatDate(bill.purchase_date)}</small></span>
-                  <span className="bill-meta"><small>AMOUNT</small><b>{money(bill.amount)}</b></span>
-                  <span className="bill-meta warranty-info"><small>WARRANTY ENDS</small><b>{bill.warranty_lifetime ? "Never (lifetime)" : formatDate(bill.warranty_end)}</b><WarrantyBar bill={bill} /></span>
+                  <span className="bill-main"><b>{bill.product || bill.original_filename || t("untitledBill")}{bill.needs_review ? <span className="review-chip">{t("review.chip")}</span> : null}</b><small>{bill.seller || (bill.category ? catLabel(bill.category) : t("purchase"))}{info.about ? ` · ${info.about}` : ""} · {formatDate(bill.purchase_date)}</small></span>
+                  <span className="bill-meta"><small>{t("bill.amount")}</small><b>{money(bill.amount)}</b></span>
+                  <span className="bill-meta warranty-info"><small>{t("bill.warrantyEnds")}</small><b>{bill.warranty_lifetime ? t("bill.neverLifetime") : formatDate(bill.warranty_end)}</b><WarrantyBar bill={bill} /></span>
                   <Status status={bill.warranty_status} />
                   <span className="row-arrow"><ChevronDown size={17} /></span>
                 </button>; })}
@@ -1303,39 +2101,35 @@ function App() {
         <div className="modal-backdrop">
           <div className="modal auth-modal">
             <div className="brand auth-brand"><span className="brand-mark"><ClipboardList size={25} strokeWidth={2.1} /></span><span className="brand-name">रसीद</span></div>
-            <h2 className="auth-heading">Welcome to Raseed</h2>
-            <p className="auth-copy">First time here? Three quick questions and your vault is ready.</p>
+            <h2 className="auth-heading">{t("profile.welcome")}</h2>
+            <p className="auth-copy">{t("profile.copy")}</p>
             <form onSubmit={saveProfile} className="auth-form">
-              <label className="field"><span>Your name</span>
+              <label className="field"><span>{t("field.name")}</span>
                 <input value={profileForm.name} onChange={e => setProfileForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Urvi Garg" autoFocus />
               </label>
-              <label className="field"><span>What will you use Raseed for?</span>
+              <label className="field"><span>{t("profile.purpose")}</span>
                 <select value={profileForm.purpose} onChange={e => setProfileForm(f => ({ ...f, purpose: e.target.value }))}>
-                  <option>Personal bills</option>
-                  <option>Family bills</option>
-                  <option>Business / shop bills</option>
-                  <option>Tracking warranties</option>
-                  <option>A bit of everything</option>
+                  {["Personal bills", "Family bills", "Business / shop bills", "Tracking warranties", "A bit of everything"].map(p => <option key={p} value={p}>{purposeLabel(p)}</option>)}
                 </select>
               </label>
-              <label className="field"><span>Your age</span>
+              <label className="field"><span>{t("profile.age")}</span>
                 <input type="number" min="5" max="120" value={profileForm.age} onChange={e => setProfileForm(f => ({ ...f, age: e.target.value }))} placeholder="e.g. 21" />
               </label>
               {profileError && <div className="error-box">{profileError}</div>}
-              <button className="primary-button auth-submit" type="submit" disabled={profileSaving}>{profileSaving ? "Saving…" : "Start using Raseed"}</button>
+              <button className="primary-button auth-submit" type="submit" disabled={profileSaving}>{profileSaving ? t("profile.saving") : t("tour.finish")}</button>
             </form>
-            <button className="auth-link" onClick={logout}>Sign in with a different account</button>
+            <button className="auth-link" onClick={logout}>{t("profile.switchAccount")}</button>
           </div>
         </div>
       )}
-      {tourOpen && <GuidedTour steps={TOUR_STEPS} dark={dark} onFinish={endTour} onSkip={endTour} onAbort={() => setTourOpen(false)} />}
+      {tourOpen && <GuidedTour steps={buildTourSteps()} dark={dark} onFinish={endTour} onSkip={endTour} onAbort={() => setTourOpen(false)} />}
       {uploadOpen && <UploadModal onClose={() => setUploadOpen(false)} onUpload={uploadFile} />}
       {selectedBill && <BillModal bill={selectedBill} onClose={() => setSelectedBill(null)} onDelete={removeBill} onSave={updateBill} />}
       {spendingOpen && <div className="modal-backdrop" onMouseDown={e => e.target === e.currentTarget && setSpendingOpen(false)}><div className="modal spending-modal">
-        <div className="modal-head"><div><div className="eyebrow">YOUR SPENDING</div><h2>All categories</h2><p>Every category in your vault, biggest first — nothing is hidden.</p></div><button className="icon-button" onClick={() => setSpendingOpen(false)}><X size={20} /></button></div>
+        <div className="modal-head"><div><div className="eyebrow">{t("spending.eyebrow")}</div><h2>{t("spending.allCategories")}</h2><p>{t("spending.modalCopy")}</p></div><button className="icon-button" onClick={() => setSpendingOpen(false)}><X size={20} /></button></div>
         <div className="spending-modal-body">
-          <div className="donut" style={{ background: donutGradient }}><div className="donut-hole"><b>{money(counts.totalSpent || null)}</b><span>Total</span></div></div>
-          <div className="donut-legend full">{spending.map(([cat, amt], i) => <div className="lrow" key={cat}><i style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} /><span className="lrow-name">{cat}</span><span className="lrow-pct">{counts.totalSpent ? Math.round((amt / counts.totalSpent) * 100) : 0}%</span><b>{money(amt)}</b></div>)}</div>
+          <div className="donut" style={{ background: donutGradient }}><div className="donut-hole"><b>{money(counts.totalSpent || null)}</b><span>{t("spending.total")}</span></div></div>
+          <div className="donut-legend full">{spending.map(([cat, amt], i) => <div className="lrow" key={cat}><i style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} /><span className="lrow-name">{catLabel(cat)}</span><span className="lrow-pct">{counts.totalSpent ? Math.round((amt / counts.totalSpent) * 100) : 0}%</span><b>{money(amt)}</b></div>)}</div>
         </div>
       </div></div>}
     </div>
@@ -1391,31 +2185,31 @@ function UploadModal({ onClose, onUpload }) {
   function change(key, value) { setForm(old => ({ ...old, [key]: value })); }
   async function submit(e) {
     e.preventDefault();
-    if (!file) { setError("Please choose a receipt image or PDF first."); return; }
+    if (!file) { setError(t("upload.chooseFirst")); return; }
     setSaving(true); setError("");
     try { await onUpload(file, form); }
     catch (err) { setError(err.message); }
     finally { setSaving(false); }
   }
   return <div className="modal-backdrop" onMouseDown={e => e.target === e.currentTarget && onClose()}><form className="modal upload-modal" onSubmit={submit}>
-    <div className="modal-head"><div><div className="eyebrow">ADD TO YOUR VAULT</div><h2>Scan / Upload a bill</h2><p>Choose a receipt image or PDF. The backend will extract what it can.</p></div><button type="button" className="icon-button" onClick={onClose}><X size={20} /></button></div>
-    <label className="dropzone"><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" onChange={e => { handleFile(e.target.files?.[0] || null); }} /><span className="upload-circle"><Upload size={22} /></span><b>{file ? file.name : "Choose a bill to upload"}</b><small>JPG, PNG, WEBP or PDF · up to 12 MB</small></label>
-    {file && <div className="file-selected"><Check size={15} /> Ready to upload · {Math.max(1, Math.round(file.size / 1024))} KB</div>}
-    {ocrState === "running" && <div className="file-selected">Reading your bill with OCR… {ocrProgress}%</div>}
-    {ocrState === "done" && <div className="file-selected"><Check size={15} /> Bill text read by OCR — details will be filled in automatically. You can still correct them below.</div>}
-    {ocrState === "failed" && <div className="file-selected">Couldn’t read text from this image here — the server will try, and you can fill the details in below.</div>}
-    {ocrState === "pdf" && <div className="file-selected">PDF selected — its text will be extracted on the server when you upload.</div>}
+    <div className="modal-head"><div><div className="eyebrow">{t("upload.eyebrow")}</div><h2>{t("upload.title")}</h2><p>{t("upload.copy")}</p></div><button type="button" className="icon-button" onClick={onClose}><X size={20} /></button></div>
+    <label className="dropzone"><input type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" onChange={e => { handleFile(e.target.files?.[0] || null); }} /><span className="upload-circle"><Upload size={22} /></span><b>{file ? file.name : t("upload.choose")}</b><small>{t("upload.formats")}</small></label>
+    {file && <div className="file-selected"><Check size={15} /> {t("upload.ready", { kb: Math.max(1, Math.round(file.size / 1024)) })}</div>}
+    {ocrState === "running" && <div className="file-selected">{t("upload.ocrRunning", { pct: ocrProgress })}</div>}
+    {ocrState === "done" && <div className="file-selected"><Check size={15} /> {t("upload.ocrDone")}</div>}
+    {ocrState === "failed" && <div className="file-selected">{t("upload.ocrFailed")}</div>}
+    {ocrState === "pdf" && <div className="file-selected">{t("upload.pdfNote")}</div>}
     <div className="form-grid">
-      <label>Product / item<input value={form.product} onChange={e => change("product", e.target.value)} placeholder="e.g. Wireless headphones" /></label>
-      <label>Seller / brand<input value={form.seller} onChange={e => change("seller", e.target.value)} placeholder="e.g. Croma" /></label>
-      <label>Purchase date<input type="date" value={form.purchaseDate} onChange={e => change("purchaseDate", e.target.value)} /></label>
-      <label>Amount (₹)<input type="number" min="0" step="0.01" value={form.amount} onChange={e => change("amount", e.target.value)} placeholder="e.g. 2499" /></label>
-      <label>Warranty duration<select value={form.warrantyMonths} onChange={e => change("warrantyMonths", e.target.value)}><option value="0">No warranty / unknown</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">1 year</option><option value="24">2 years</option><option value="36">3 years</option><option value="60">5 years</option><option value="120">10 years</option></select></label>
-      <label>Category<select value={form.category} onChange={e => change("category", e.target.value)}>{CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
+      <label>{t("form.product")}<input value={form.product} onChange={e => change("product", e.target.value)} placeholder="e.g. Wireless headphones" /></label>
+      <label>{t("form.seller")}<input value={form.seller} onChange={e => change("seller", e.target.value)} placeholder="e.g. Croma" /></label>
+      <label>{t("form.purchaseDate")}<input type="date" value={form.purchaseDate} onChange={e => change("purchaseDate", e.target.value)} /></label>
+      <label>{t("form.amount")}<input type="number" min="0" step="0.01" value={form.amount} onChange={e => change("amount", e.target.value)} placeholder="e.g. 2499" /></label>
+      <label>{t("form.warrantyDuration")}<select value={form.warrantyMonths} onChange={e => change("warrantyMonths", e.target.value)}><option value="0">{t("warr.none")}</option><option value="3">{t("warr.3m")}</option><option value="6">{t("warr.6m")}</option><option value="12">{t("warr.1y")}</option><option value="24">{t("warr.2y")}</option><option value="36">{t("warr.3y")}</option><option value="60">{t("warr.5y")}</option><option value="120">{t("warr.10y")}</option></select></label>
+      <label>{t("form.category")}<select value={form.category} onChange={e => change("category", e.target.value)}>{CATEGORIES.map(c => <option key={c} value={c}>{catLabel(c)}</option>)}</select></label>
     </div>
-    <p className="ocr-note"><ShieldCheck size={15} /> OCR reads your bill (in your browser for photos, on the server for PDFs) and fills in product, seller, date and amount. Check the saved details against your original bill.</p>
+    <p className="ocr-note"><ShieldCheck size={15} /> {t("upload.ocrNote")}</p>
     {error && <div className="inline-error">{error}</div>}
-    <div className="modal-foot"><button type="button" className="secondary-button" onClick={onClose}>Cancel</button><button type="submit" className="primary-button" disabled={saving}>{saving ? "Uploading…" : <><Upload size={16} /> Upload bill</>}</button></div>
+    <div className="modal-foot"><button type="button" className="secondary-button" onClick={onClose}>{t("cancel")}</button><button type="submit" className="primary-button" disabled={saving}>{saving ? t("upload.uploading") : <><Upload size={16} /> {t("upload.cta")}</>}</button></div>
   </form></div>;
 }
 
@@ -1430,7 +2224,7 @@ function BillModal({ bill, onClose, onDelete, onSave }) {
     setFileBusy(true); setError("");
     try {
       const res = await apiFetch(`/api/bills/${bill.id}/file`);
-      if (!res.ok) { let msg = "Could not open the bill file. Please try again."; try { const d = await res.json(); if (d && d.detail) msg = `Could not open the bill file — ${d.detail}`; } catch { /* keep generic */ } throw new Error(msg); }
+      if (!res.ok) { let msg = t("bill.openError"); try { const d = await res.json(); if (d && d.detail) msg = t("bill.openErrorDetail", { detail: d.detail }); } catch { /* keep generic */ } throw new Error(msg); }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       if (win) win.location = url; else window.location = url;
@@ -1448,38 +2242,38 @@ function BillModal({ bill, onClose, onDelete, onSave }) {
     finally { setSaving(false); }
   }
   return <div className="modal-backdrop" onMouseDown={e => e.target === e.currentTarget && onClose()}><div className="modal detail-modal">
-    <div className="modal-head"><div><div className="eyebrow">YOUR SAVED RECEIPT</div><h2>{editing ? "Edit bill details" : bill.product || "Bill details"}</h2><p>{bill.seller || bill.original_filename || "Purchase record"}</p></div><button className="icon-button" onClick={onClose}><X size={20} /></button></div>
-    <div className="detail-status"><Status status={bill.warranty_status} /><span>Added {formatDate((bill.created_at || "").slice(0,10))}</span></div>
+    <div className="modal-head"><div><div className="eyebrow">{t("bill.eyebrow")}</div><h2>{editing ? t("bill.editTitle") : bill.product || t("bill.detailsTitle")}</h2><p>{bill.seller || bill.original_filename || t("bill.purchaseRecord")}</p></div><button className="icon-button" onClick={onClose}><X size={20} /></button></div>
+    <div className="detail-status"><Status status={bill.warranty_status} /><span>{t("bill.added", { date: formatDate((bill.created_at || "").slice(0, 10)) })}</span></div>
     <WarrantyBar bill={bill} />
-    {bill.needs_review ? <div className="review-banner"><div><b>Needs review</b><span>{bill.review_reason || "The agent could not fully verify this bill \u2014 please check it once."}</span></div><button className="secondary-button" disabled={saving} onClick={async () => { setSaving(true); setError(""); try { await onSave(bill, { needs_review: 0 }); } catch (e) { setError(e.message); } finally { setSaving(false); } }}>Mark as correct</button></div> : null}
-    {!editing && (() => { const info = companyInfo(bill); return <div className="company-strip"><BillLogo bill={bill} /><div><b>{bill.seller || "Unknown company"}</b><span>{info.about || "Company not identified — showing the default bill logo"}</span></div><span className="source-chip">{info.source === "gmail" ? "From Gmail" : "Scanned bill"}</span></div>; })()}
+    {bill.needs_review ? <div className="review-banner"><div><b>{t("review.chip")}</b><span>{bill.review_reason || t("bill.reviewFallback")}</span></div><button className="secondary-button" disabled={saving} onClick={async () => { setSaving(true); setError(""); try { await onSave(bill, { needs_review: 0 }); } catch (e) { setError(e.message); } finally { setSaving(false); } }}>{t("bill.markCorrect")}</button></div> : null}
+    {!editing && (() => { const info = companyInfo(bill); return <div className="company-strip"><BillLogo bill={bill} /><div><b>{bill.seller || t("bill.unknownCompany")}</b><span>{info.about || t("bill.companyUnknown")}</span></div><span className="source-chip">{info.source === "gmail" ? t("bill.fromGmail") : t("bill.scanned")}</span></div>; })()}
     {editing ? <div className="form-grid">
-      <label>Product<input value={form.product} onChange={e => change("product", e.target.value)} /></label>
-      <label>Seller<input value={form.seller} onChange={e => change("seller", e.target.value)} /></label>
-      <label>Purchase date<input type="date" value={form.purchase_date} onChange={e => change("purchase_date", e.target.value)} /></label>
-      <label>Amount (₹)<input type="number" min="0" step="0.01" value={form.amount} onChange={e => change("amount", e.target.value)} /></label>
-      <label>Warranty months<input type="number" min="0" max="120" value={form.warranty_months} onChange={e => change("warranty_months", e.target.value)} /></label>
-      <label>Category<input value={form.category} onChange={e => change("category", e.target.value)} /></label>
-      <label>Lifetime warranty<input type="checkbox" checked={!!form.warranty_lifetime} onChange={e => change("warranty_lifetime", e.target.checked ? 1 : 0)} /></label>
-      <label>Invoice number<input value={form.invoice_no} onChange={e => change("invoice_no", e.target.value)} placeholder="e.g. AF26GJ317452231" /></label>
-      <label>Order number<input value={form.order_no} onChange={e => change("order_no", e.target.value)} placeholder="e.g. FN5954801329" /></label>
+      <label>{t("form.productShort")}<input value={form.product} onChange={e => change("product", e.target.value)} /></label>
+      <label>{t("form.sellerShort")}<input value={form.seller} onChange={e => change("seller", e.target.value)} /></label>
+      <label>{t("form.purchaseDate")}<input type="date" value={form.purchase_date} onChange={e => change("purchase_date", e.target.value)} /></label>
+      <label>{t("form.amount")}<input type="number" min="0" step="0.01" value={form.amount} onChange={e => change("amount", e.target.value)} /></label>
+      <label>{t("form.warrantyMonths")}<input type="number" min="0" max="120" value={form.warranty_months} onChange={e => change("warranty_months", e.target.value)} /></label>
+      <label>{t("form.category")}<input value={form.category} onChange={e => change("category", e.target.value)} /></label>
+      <label>{t("form.lifetime")}<input type="checkbox" checked={!!form.warranty_lifetime} onChange={e => change("warranty_lifetime", e.target.checked ? 1 : 0)} /></label>
+      <label>{t("form.invoiceNo")}<input value={form.invoice_no} onChange={e => change("invoice_no", e.target.value)} placeholder="e.g. AF26GJ317452231" /></label>
+      <label>{t("form.orderNo")}<input value={form.order_no} onChange={e => change("order_no", e.target.value)} placeholder="e.g. FN5954801329" /></label>
     </div> : <div className="detail-grid">
-      <div><small>PRODUCT</small><b>{bill.product || "—"}</b></div><div><small>AMOUNT</small><b>{money(bill.amount)}</b></div>
-      <div><small>SELLER</small><b>{bill.seller || "—"}</b></div><div><small>PURCHASE DATE</small><b>{formatDate(bill.purchase_date)}</b></div>
-      <div><small>CATEGORY</small><b>{bill.category || "Other"}</b></div><div><small>RECEIVED ON</small><b>{formatDate(bill.received_date || (bill.created_at || "").slice(0,10))}</b></div>
-      <div><small>WARRANTY DURATION</small><b>{bill.warranty_lifetime ? "Lifetime" : bill.warranty_months ? `${bill.warranty_months} months` : "Not specified"}</b></div><div><small>WARRANTY ENDS</small><b>{bill.warranty_lifetime ? "Never (lifetime)" : formatDate(bill.warranty_end)}</b></div>
-      <div><small>INVOICE NUMBER</small><b>{bill.invoice_no || "—"}</b></div><div><small>ORDER NUMBER</small><b>{bill.order_no || "—"}</b></div>
+      <div><small>{t("d.product")}</small><b>{bill.product || "—"}</b></div><div><small>{t("bill.amount")}</small><b>{money(bill.amount)}</b></div>
+      <div><small>{t("d.seller")}</small><b>{bill.seller || "—"}</b></div><div><small>{t("d.purchaseDate")}</small><b>{formatDate(bill.purchase_date)}</b></div>
+      <div><small>{t("d.category")}</small><b>{catLabel(bill.category || "Other")}</b></div><div><small>{t("d.receivedOn")}</small><b>{formatDate(bill.received_date || (bill.created_at || "").slice(0, 10))}</b></div>
+      <div><small>{t("d.warrantyDuration")}</small><b>{bill.warranty_lifetime ? t("pill.lifetime") : bill.warranty_months ? t("bill.months", { n: bill.warranty_months }) : t("bill.notSpecified")}</b></div><div><small>{t("bill.warrantyEnds")}</small><b>{bill.warranty_lifetime ? t("bill.neverLifetime") : formatDate(bill.warranty_end)}</b></div>
+      <div><small>{t("d.invoiceNo")}</small><b>{bill.invoice_no || "—"}</b></div><div><small>{t("d.orderNo")}</small><b>{bill.order_no || "—"}</b></div>
     </div>}
     {bill.has_file
-      ? <button className="file-link as-button" onClick={viewFile} disabled={fileBusy}><ExternalLink size={16} /> {fileBusy ? "Opening…" : "View original bill"}</button>
+      ? <button className="file-link as-button" onClick={viewFile} disabled={fileBusy}><ExternalLink size={16} /> {fileBusy ? t("bill.opening") : t("bill.viewOriginal")}</button>
       : bill.extracted_text
-        ? <button className="file-link as-button" onClick={() => setShowText(v => !v)}><FileText size={16} /> {showText ? "Hide bill text" : "View original bill"}</button>
-        : <p className="no-file-note">No original file was saved for this bill — it was imported from the email's text.</p>}
-    {showText && !bill.has_file && bill.extracted_text && <div className="bill-sheet"><div className="bill-sheet-head"><FileText size={14} /><span>ORIGINAL BILL · READ FROM THE EMAIL</span></div><pre>{bill.extracted_text}</pre></div>}
+        ? <button className="file-link as-button" onClick={() => setShowText(v => !v)}><FileText size={16} /> {showText ? t("bill.hideText") : t("bill.viewOriginal")}</button>
+        : <p className="no-file-note">{t("bill.noFile")}</p>}
+    {showText && !bill.has_file && bill.extracted_text && <div className="bill-sheet"><div className="bill-sheet-head"><FileText size={14} /><span>{t("bill.originalSheet")}</span></div><pre>{bill.extracted_text}</pre></div>}
     {error && <div className="inline-error">{error}</div>}
-    <div className="modal-foot"><button className="danger-button" onClick={() => onDelete(bill)}><Trash2 size={15} /> Delete</button><span className="modal-spacer" />
-      {editing && <button className="secondary-button" onClick={() => setEditing(false)}>Cancel</button>}
-      {editing ? <button className="primary-button" disabled={saving} onClick={save}>{saving ? "Saving…" : "Save changes"}</button> : <button className="primary-button" onClick={() => setEditing(true)}><Pencil size={15} /> Edit details</button>}
+    <div className="modal-foot"><button className="danger-button" onClick={() => onDelete(bill)}><Trash2 size={15} /> {t("bill.delete")}</button><span className="modal-spacer" />
+      {editing && <button className="secondary-button" onClick={() => setEditing(false)}>{t("cancel")}</button>}
+      {editing ? <button className="primary-button" disabled={saving} onClick={save}>{saving ? t("profile.saving") : t("bill.saveChanges")}</button> : <button className="primary-button" onClick={() => setEditing(true)}><Pencil size={15} /> {t("bill.editDetails")}</button>}
     </div>
   </div></div>;
 }
