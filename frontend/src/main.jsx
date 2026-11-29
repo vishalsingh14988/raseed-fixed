@@ -179,6 +179,7 @@ function App() {
   const [activeNav, setActiveNav] = useState("Home");
   const [dark, setDark] = useState(() => { try { return localStorage.getItem("raseed_dark") === "1"; } catch { return false; } });
   const [remindersEnabled, setRemindersEnabled] = useState(true);
+  const [reminders, setReminders] = useState(null); // null = reminders API unavailable; computed counts are the fallback
   const [gmailError, setGmailError] = useState("");
   const [gmailStatus, setGmailStatus] = useState(null); // null = not checked yet
   const [gmailImporting, setGmailImporting] = useState(false);
@@ -396,6 +397,25 @@ function App() {
     }
   }
 
+  async function loadReminders() {
+    try {
+      const res = await apiFetch("/api/reminders");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not load reminders.");
+      setReminders(Array.isArray(data) ? data : Array.isArray(data.reminders) ? data.reminders : []);
+    } catch { setReminders(null); /* API unavailable — the computed expiring-soon list below stays as the fallback */ }
+  }
+
+  async function dismissReminder(id) {
+    try {
+      const res = await apiFetch(`/api/reminders/${id}/dismiss`, { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Could not dismiss reminder.");
+      setReminders(prev => (prev || []).filter(r => r.id !== id));
+      setNotice("Reminder dismissed.");
+    } catch (e) { setNotice(e.message); }
+  }
+
   // The top Sync Gmail button always takes the user to My Bills, so
   // they watch the scan happening there — progress at the top of the
   // list and new bills appearing in it as they are imported.
@@ -412,6 +432,12 @@ function App() {
   }, [query, filter]);
 
   useEffect(() => {
+    // Persisted warranty reminders drive the bell badge and the
+    // Reminders view; best-effort, with the computed counts as fallback.
+    loadReminders();
+  }, [auth?.connected]);
+
+  useEffect(() => {
     // Signed-out visitors see an empty vault — bills belong to an account.
     if (guest) { setBills([]); setSummaryBills([]); setLoading(false); }
   }, [guest]);
@@ -420,7 +446,7 @@ function App() {
     setActiveNav(label);
     if (label === "Home" || label === "My Bills") setFilter("All Documents");
     if (label === "Warranty Tracker") setFilter("Active Warranties");
-    if (label === "Reminders") setFilter("Expiring Soon");
+    if (label === "Reminders") { setFilter("Expiring Soon"); loadReminders(); }
   }
 
   async function uploadFile(file, form) {
@@ -486,6 +512,9 @@ function App() {
     review: summaryBills.filter(b => b.needs_review).length,
     totalSpent: summaryBills.reduce((sum, b) => sum + (Number(b.amount) || 0), 0)
   }), [summaryBills]);
+  // Undismissed reminders due, from the persisted reminders API when
+  // it answered; the computed expiring-soon count is only a fallback.
+  const reminderDue = reminders !== null ? reminders.length : counts.soon;
 
   // Instant client-side filtering on top of the server results, so typing in
   // search visibly filters straight away (the old build appeared not to
@@ -576,7 +605,7 @@ function App() {
             {auth && !guest && gmailStatus !== null && (gmailStatus.connected
               ? <button className="sync-gmail-btn" onClick={syncGmail} disabled={gmailImporting}><span className="gmail-logo-circle"><img src={GMAIL_LOGO} alt="Gmail" /></span>{gmailImporting ? "Syncing…" : "Sync Gmail"}</button>
               : <a className="sync-gmail-btn" href={`${API}/api/auth/gmail/connect`}><span className="gmail-logo-circle"><img src={GMAIL_LOGO} alt="Gmail" /></span>Connect Gmail</a>)}
-            <button className="icon-button" title="Warranty reminders" onClick={() => navigate("Reminders")}><Bell size={20} />{remindersEnabled && counts.soon > 0 && <i />}</button>
+            <button className="icon-button" title="Warranty reminders" onClick={() => navigate("Reminders")}><Bell size={20} />{remindersEnabled && reminderDue > 0 && <i />}</button>
             {auth === null
               ? <span style={{ display: "inline-block", width: 118, height: 40 }} />
               : guest
@@ -697,6 +726,18 @@ function App() {
                 {agentAnswer && <div className="agent-answer">{agentAnswer}</div>}
                 {agentBills.length > 0 && <div className="agent-bills">{(agentShowAll ? agentBills : agentBills.slice(0, 10)).map(b => <button key={b.id} className="agent-bill-chip" onClick={() => setSelectedBill(b)}>{b.product || b.seller || "Bill"}{b.amount ? ` \u00b7 ${money(b.amount)}` : ""}{b.needs_review ? " \u00b7 Needs review" : ""}</button>)}</div>}
                 {agentBills.length > 10 && <button type="button" className="agent-more-btn" onClick={() => setAgentShowAll(v => !v)}>{agentShowAll ? "Show less" : `Show all ${agentBills.length} bills`}</button>}
+              </div>
+            )}
+            {activeNav === "Reminders" && reminders && reminders.length > 0 && (
+              <div className="bill-list" style={{ marginBottom: 16 }}>
+                {reminders.map(r => (
+                  <div className="bill-row" key={r.id}>
+                    <span className="bill-main"><b>{r.product || "Bill"}</b><small>{r.seller || "Purchase"} · Warranty ends {formatDate(r.warranty_end)}</small></span>
+                    <span className="bill-meta"><small>REMINDER</small><b>{r.threshold_days > 0 ? `${r.threshold_days}-day warning` : "Expiry day"}</b></span>
+                    <span className="bill-meta warranty-info"><small>DAYS LEFT</small><b>{r.days_left === null || r.days_left === undefined ? "—" : r.days_left < 0 ? "Expired" : `${r.days_left}`}</b></span>
+                    <button className="soft-button" onClick={() => dismissReminder(r.id)}>Dismiss</button>
+                  </div>
+                ))}
               </div>
             )}
             <div className="list-toolbar">
