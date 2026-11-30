@@ -1392,6 +1392,7 @@ KNOWN_SELLERS = (
     "amazon india", "amazon", "flipkart", "croma", "reliance digital",
     "vijay sales", "ikea", "myntra", "blinkit", "ajio", "nykaa",
     "samsung", "apple", "decathlon", "bigbasket", "zepto", "swiggy", "zomato",
+    "meesho",
     "rapido", "ola", "uber", "eatsure", "littlebox",
 )
 
@@ -1415,6 +1416,7 @@ COMPANY_INFO = {
     "zomato": ("zomato.com", "Food delivery"),
     "swiggy": ("swiggy.com", "Food delivery"),
     "myntra": ("myntra.com", "Fashion shopping"),
+    "meesho": ("meesho.com", "Online shopping"),
     "bigbasket": ("bigbasket.com", "Online groceries"),
     "big basket": ("bigbasket.com", "Online groceries"),
     "blinkit": ("blinkit.com", "Quick grocery delivery"),
@@ -1901,7 +1903,10 @@ def parse_fields(text: str, filename: str):
                "distance", "duration", "payment summary", "bill details",
                "ride id", "time of ride", "ride charge", "booking fee",
                "convenience", "you paid", "inclusive of taxes",
-               "thank you", "captain")
+               "thank you", "captain", "order confirmation", "order confirmed",
+               "order placed", "track your order", "track order",
+               "view in browser", "unsubscribe", "all rights reserved",
+               "download the app")
 
     def _looks_like_product(line: str) -> bool:
         low = line.lower()
@@ -3730,10 +3735,20 @@ def gmail_status(request: Request):
 # * Order emails with no attachment at all (Amazon, Flipkart and
 #   ride receipts often work this way) can become bills too, under
 #   the same strict evidence rules.
+# * Shopping-app order mail gets a dedicated sender search on top:
+#   Amazon, Flipkart, Myntra, Meesho, Blinkit, Zomato, Swiggy, Ajio
+#   and Nykaa order/invoice emails are matched by sender domain, the
+#   store is taken from the sender (not guessed from the text), and
+#   a stricter acceptance rule keeps those domains' marketing mail
+#   out. HTML order emails whose only "attachments" are logo/tracker
+#   images are treated as body bills too - Gmail counts the images
+#   as attachments, which used to strand them in the attachment
+#   path where nothing could be imported from them.
 
 GMAIL_MAX_NEW_PER_SCAN = 50
 GMAIL_MAX_MESSAGES_PER_SCAN = 400
 GMAIL_MAX_BODY_MESSAGES_PER_SCAN = 100
+GMAIL_MAX_SHOPPING_MESSAGES_PER_SCAN = 100
 
 _gmail_jobs = {}
 _gmail_jobs_lock = threading.Lock()
@@ -3854,6 +3869,70 @@ def _gmail_seller_fallback(sender):
     return (guess or "Email merchant")[:80]
 
 
+# Major shopping / food senders whose order emails should become
+# bills: (sender-domain suffix, store name shown in the vault).
+# Matching is suffix-based so subdomain senders (mail.meesho.com,
+# emea.amazon.com style addresses) map to the same store.
+SHOPPING_SENDERS = (
+    ("amazon.in", "Amazon"),
+    ("amazon.com", "Amazon"),
+    ("flipkart.com", "Flipkart"),
+    ("myntra.com", "Myntra"),
+    ("meesho.com", "Meesho"),
+    ("blinkit.com", "Blinkit"),
+    ("zomato.com", "Zomato"),
+    ("swiggy.com", "Swiggy"),
+    ("ajio.com", "Ajio"),
+    ("nykaa.com", "Nykaa"),
+)
+
+
+def _gmail_store_from_sender(sender):
+    """Store name for a known shopping/food sender, else ''."""
+    address = sender.split("<")[-1].split(">")[0].strip().lower()
+    domain = address.rsplit("@", 1)[-1]
+    for suffix, store in SHOPPING_SENDERS:
+        if domain == suffix or domain.endswith("." + suffix):
+            return store
+    return ""
+
+
+def _order_ref_fallback(text):
+    """Order-id shapes the labelled patterns in
+    parse_reference_numbers miss - above all Amazon's
+    403-1234567-1234567, which appears in subject and body with no
+    'order id' label attached to the number itself."""
+    match = re.search(r"\b\d{3}-\d{7}-\d{7}\b", text or "")
+    return match.group(0) if match else ""
+
+
+def _attachments_are_email_chrome(attachments):
+    """True when every attachment is email decoration (logos, icons,
+    banners, tracking pixels) rather than a bill file: image-only,
+    and each one has a decoration filename, is tiny, or is a small
+    inline image - the same cheap-skip rules the attachment path
+    applies per file. HTML order emails often carry only such
+    images; treating the message as a body bill is then the only
+    way it can be imported at all."""
+    if not attachments:
+        return False
+    for attachment in attachments:
+        if not attachment["mime_type"].startswith("image/"):
+            return False
+        filename_low = attachment["filename"].lower()
+        if any(word in filename_low for word in (
+                "logo", "icon", "banner", "spacer",
+                "pixel", "signature", "tracker")):
+            continue
+        if attachment["size"] and attachment["size"] < 8000:
+            continue
+        if (attachment["inline"] and attachment["size"]
+                and attachment["size"] < 60000):
+            continue
+        return False
+    return True
+
+
 def _list_gmail_messages(service, query, cap):
     """Fetch message stubs following page tokens. Returns
     (stubs, more_available)."""
@@ -3900,8 +3979,23 @@ def _perform_gmail_scan(email, report=None):
     body_query = (
         'newer_than:365d -has:attachment '
         '(invoice OR receipt OR "order confirmation" OR '
+        '"order confirmed" OR "order dispatched" OR '
         '"payment confirmation" OR "tax invoice" OR '
         '"your order" OR "order delivered")'
+    )
+    # Shopping-app order mail, matched by sender domain: the generic
+    # body search misses senders whose wording matches none of its
+    # phrases (Meesho, Swiggy, dispatch updates). An order signal is
+    # still required in the message, and the body path's acceptance
+    # rules (stricter for these senders) do the real filtering.
+    shopping_query = (
+        'newer_than:365d -has:attachment '
+        '(from:amazon.in OR from:amazon.com OR from:flipkart.com OR '
+        'from:myntra.com OR from:meesho.com OR from:blinkit.com OR '
+        'from:zomato.com OR from:swiggy.com OR from:ajio.com OR '
+        'from:nykaa.com) '
+        '(order OR invoice OR receipt OR delivered OR shipped OR '
+        'confirmed)'
     )
 
     try:
@@ -3913,11 +4007,17 @@ def _perform_gmail_scan(email, report=None):
             service, attachment_query, GMAIL_MAX_MESSAGES_PER_SCAN)
         body_stubs, body_more = _list_gmail_messages(
             service, body_query, GMAIL_MAX_BODY_MESSAGES_PER_SCAN)
-        more_remaining = att_more or body_more
+        shopping_stubs, shop_more = _list_gmail_messages(
+            service, shopping_query,
+            GMAIL_MAX_SHOPPING_MESSAGES_PER_SCAN)
+        more_remaining = att_more or body_more or shop_more
 
         # (message stub, allow_body_bill) — attachment mail first.
         plan = [(stub, False) for stub in attachment_stubs]
         plan += [(stub, True) for stub in body_stubs]
+        seen_ids = {stub["id"] for stub, _allow in plan}
+        plan += [(stub, True) for stub in shopping_stubs
+                 if stub["id"] not in seen_ids]
 
         # Every Gmail source already in the vault, loaded once: repeat
         # scans then skip known bills without a database hit per file.
@@ -3937,7 +4037,8 @@ def _perform_gmail_scan(email, report=None):
 
         strict_purchase_terms = re.compile(
             r"\b(invoice|receipt|purchase|order confirmation|"
-            r"order placed|tax invoice|payment confirmation|"
+            r"order placed|order confirmed|order dispatched|"
+            r"order shipped|tax invoice|payment confirmation|"
             r"bill|warranty|your order|order delivered)\b",
             re.IGNORECASE,
         )
@@ -4008,7 +4109,7 @@ def _perform_gmail_scan(email, report=None):
                     continue
 
                 # ---- Attachment-less order email -> bill from body ----
-                if allow_body and not attachments:
+                if (allow_body and not attachments) or _attachments_are_email_chrome(attachments):
                     source_key = f"gmail:{message_id}:body"
                     if source_key in known_keys:
                         skipped += 1
@@ -4020,8 +4121,21 @@ def _perform_gmail_scan(email, report=None):
                     if len(body_text) < 40:
                         skipped += 1
                         continue
+                    # Drop greeting lines ("Hi Vishal,") so the
+                    # product heuristic cannot mistake them for the
+                    # item that was bought.
+                    body_text = re.sub(
+                        r"(?im)^(hi|hello|dear|namaste)\b[^\n]*\n",
+                        "", body_text)
                     fields = parse_fields(body_text, "")
+                    if not fields.get("order_no"):
+                        ref = _order_ref_fallback(
+                            f"{subject}\n{body_text[:3000]}")
+                        if ref:
+                            fields["order_no"] = ref
                     amount = fields.get("amount")
+                    if amount is None:
+                        amount = _amount_near_keywords(body_text)
                     if amount is None:
                         amount = _amount_near_keywords(
                             f"{subject} {snippet}")
@@ -4029,7 +4143,26 @@ def _perform_gmail_scan(email, report=None):
                                    or fields.get("order_no"))
                     strict_hit = bool(strict_purchase_terms.search(
                         f"{subject} {body_text[:3000]}"))
-                    if amount is None or not (has_ref or strict_hit):
+                    store_name = _gmail_store_from_sender(sender)
+                    raw_product = fields.get("product") or ""
+                    plausible_product = bool(
+                        raw_product and raw_product != "New bill"
+                        and len(raw_product) >= 4)
+                    if amount is None:
+                        skipped += 1
+                        continue
+                    if store_name:
+                        # Known shopping sender: a stricter rule -
+                        # an amount AND (a product name OR an order
+                        # id), plus a real order signal (a reference
+                        # or order/invoice wording), so sale and
+                        # marketing mail from the same domains never
+                        # becomes a bill.
+                        if not ((has_ref or plausible_product)
+                                and (has_ref or strict_hit)):
+                            skipped += 1
+                            continue
+                    elif not (has_ref or strict_hit):
                         skipped += 1
                         continue
                     purchase_date_value = (
@@ -4050,7 +4183,8 @@ def _perform_gmail_scan(email, report=None):
                             or len(product) < 4):
                         product = subject[:100] or "Email bill"
                     body_seller = (
-                        fields.get("seller")
+                        store_name
+                        or fields.get("seller")
                         or _gmail_seller_fallback(sender))
                     body_company = enrich_company(body_seller, fields)
                     body_category = categorize_bill(
