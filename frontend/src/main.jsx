@@ -947,7 +947,7 @@ const CATEGORIES = ["Other", "Food", "Travel", "Electronics", "Fashion", "Home &
 const CAT_COLORS = {
   "Food": ["#ffeef0", "#e11d48"], "Travel": ["#e0f2fe", "#0284c7"], "Electronics": ["#efeaff", "#6d4aff"],
   "Fashion": ["#e0f2fe", "#2563eb"], "Home & Kitchen": ["#fef3c7", "#b45309"], "Appliances": ["#dcfce7", "#15803d"],
-  "Furniture": ["#ffedd5", "#c2410c"], "Personal care": ["#fce7f3", "#be185d"], "Education": ["#e0e7ff", "#4338ca"], "Health": ["#ccfbf1", "#0f766e"], "Entertainment": ["#fae8ff", "#a21caf"], "Bills & Utilities": ["#fef9c3", "#a16207"], "Other": ["#f1eefc", "#6d4aff"],
+  "Furniture": ["#ffedd5", "#c2410c"], "Personal care": ["#fce7f3", "#be185d"], "Education": ["#e0e7ff", "#4338ca"], "Health": ["#ede9fe", "#6d28d9"], "Entertainment": ["#fae8ff", "#a21caf"], "Bills & Utilities": ["#fef9c3", "#a16207"], "Other": ["#f1eefc", "#6d4aff"],
 };
 
 // Google "G" mark for the sign-in button — Google is Raseed's one
@@ -1839,7 +1839,7 @@ function App() {
       const ax = a.warranty_lifetime ? 0 : ea !== null && ea < 0 ? 1 : 0, bx = b.warranty_lifetime ? 0 : eb !== null && eb < 0 ? 1 : 0;
       return ax - bx || String(a.warranty_end || "9999").localeCompare(String(b.warranty_end || "9999"));
     }).slice(0, 3), [summaryBills, bills]);
-  const DONUT_COLORS = ["#6d4aff", "#fb7185", "#38bdf8", "#c4b5fd", "#fbbf24", "#34d399", "#f97316", "#f472b6", "#a3e635", "#94a3b8", "#2dd4bf", "#e879f9", "#facc15"];
+  const DONUT_COLORS = ["#6d4aff", "#fb7185", "#38bdf8", "#c4b5fd", "#fbbf24", "#34d399", "#f97316", "#f472b6", "#a3e635", "#94a3b8", "#8b5cf6", "#e879f9", "#facc15"];
   const spending = useMemo(() => {
     const byCat = {};
     (summaryBills.length ? summaryBills : bills).forEach(b => { const c = b.category || "Other"; byCat[c] = (byCat[c] || 0) + (Number(b.amount) || 0); });
@@ -1961,9 +1961,9 @@ function App() {
               </section>
 
               <section className="summary-grid" data-tour="stats" aria-label={t("stat.summaryAria")}>
-                <div className="summary-card"><span className="stat-tile" style={{ background: "#efeaff" }}>📄</span><div><small>{t("stat.totalBills")}</small><b>{counts.all}</b><span>{t("stat.savedInVault")}</span></div></div>
-                <div className="summary-card"><span className="stat-tile" style={{ background: "#ffe4ec" }}>👛</span><div><small>{t("stat.totalSpent")}</small><b>{money(counts.totalSpent || null)}</b><span>{t("stat.acrossBills", { n: counts.all })}</span></div></div>
-                <div className="summary-card"><span className="stat-tile" style={{ background: "#dcfce7" }}>🛡️</span><div><small>{t("stat.activeWarranties")}</small><b>{counts.active}</b><span>{t("stat.currentlyCovered")}</span></div></div>
+                <div className="summary-card"><span className="stat-tile" style={{ background: "#ede9fe" }}>📄</span><div><small>{t("stat.totalBills")}</small><b>{counts.all}</b><span>{t("stat.savedInVault")}</span></div></div>
+                <div className="summary-card"><span className="stat-tile" style={{ background: "#ffe4e6" }}>👛</span><div><small>{t("stat.totalSpent")}</small><b>{money(counts.totalSpent || null)}</b><span>{t("stat.acrossBills", { n: counts.all })}</span></div></div>
+                <div className="summary-card"><span className="stat-tile" style={{ background: "#d1fae5" }}>🛡️</span><div><small>{t("stat.activeWarranties")}</small><b>{counts.active}</b><span>{t("stat.currentlyCovered")}</span></div></div>
                 <div className="summary-card"><span className="stat-tile" style={{ background: "#ffedd5" }}>⌛</span><div><small>{t("stat.expiringSoon")}</small><b>{counts.soon}</b><span>{t("stat.inNext30")}</span></div></div>
               </section>
 
