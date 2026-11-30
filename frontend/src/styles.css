@@ -1511,3 +1511,256 @@ button.upload-card:hover{border-color:#00d09c;background:#f0fdf7}
 .bill-list .warranty-row{padding:16px}
 .warranty-row-top{flex-wrap:wrap}
 }
+
+/* ============================================================
+   PURPLE THEME — re-theme from the Stitch teal/mint scheme to
+   the violet scheme in the user's reference screenshot (final
+   layer; wins the cascade). COLOURS ONLY: no layout, spacing,
+   type scale or structure changes. Semantic colours are
+   deliberately untouched: lifecycle status chips, success
+   green, amber/red tokens, warranty countdown-bar fills.
+   Primary violet #7C3AED · press #6D28D9 · light violet
+   #8B5CF6 · canvas #F5F4FA · hero lavender #ECE9FD → #F6F2FF ·
+   ink #211D3F · secondary ink #55517A. Dark mode: plum
+   surfaces #16121F / #1E1830, hairlines #2E2752, deep-violet
+   hero (#2A1656 → #1E123F), accents lightened to #A78BFA.
+   ============================================================ */
+:root{--teal:#7c3aed;--teal-dark:#6d28d9;--mint:#7c3aed}
+body,.app-shell{background:#f5f4fa}
+.main-area{background:#f5f4fa}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(124,58,237,.5)}
+::selection{background:#7c3aed;color:#ffffff}
+
+/* Sidebar → white rail, violet active pill (was deep teal) */
+.sidebar{background:#ffffff;border-right:1px solid #eceaf4}
+.brand{color:#211d3f}
+.brand-mark{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#ffffff;border:0;box-shadow:0 8px 18px rgba(124,58,237,.35)}
+.brand-name{color:#211d3f}
+.brand-caption,.sidebar-bottom{color:#9a94b8}
+.sidebar-bottom{border-color:#eceaf4}
+.nav-item{color:#55517a}
+.nav-item:hover{background:#f3f0ff;color:#4c1d95}
+.nav-item.selected{background:#7c3aed;color:#ffffff;box-shadow:0 10px 22px rgba(124,58,237,.38)}
+.paper-art{color:#7c3aed}
+.sidebar-note{background:#f6f2ff;border:1px solid #e7e0fb;color:#55517a}
+.sidebar-note b{color:#211d3f}
+
+/* Headings & buttons */
+.eyebrow{color:#7c3aed}
+.heart{color:#7c3aed}
+.primary-button{background:#7c3aed;border-color:#7c3aed;box-shadow:0 4px 20px -2px rgba(124,58,237,.28)}
+.primary-button:hover{background:#6d28d9;border-color:#6d28d9}
+.primary-button:active{background:#6d28d9;border-color:#6d28d9}
+.secondary-button,.soft-button{color:#4c1d95}
+.secondary-button:hover,.soft-button:hover{background:#f3f0ff;border-color:#ddd0f9}
+.view-all,.see-more-btn{color:#7c3aed}
+.sync-gmail-btn{background:#7c3aed;box-shadow:0 8px 20px rgba(124,58,237,.32)}
+.sync-gmail-btn:hover{background:#6d28d9}
+.toggle.on{background:#7c3aed}
+
+/* Cards & floating surfaces: violet-tinted ambient shadows */
+.intro-card,.gmail-card,.panel,.summary-card,.rail-card,.bill-list,.landing-feature-card,.landing-step{box-shadow:0 4px 20px -2px rgba(76,29,149,.05)}
+.modal,.search-results,.landing-chip{box-shadow:0 12px 32px -4px rgba(76,29,149,.10),0 4px 12px -2px rgba(0,0,0,.03)}
+.modal-backdrop{background:rgba(30,16,64,.45)}
+.icon-button{color:#4c1d95}
+
+/* Hero → soft lavender gradient, dark ink text, white pill */
+.hero-card{background:linear-gradient(115deg,#ece9fd 0%,#f1ecfe 52%,#f6f2ff 100%);border:1px solid #e2d9fb;box-shadow:0 12px 32px -4px rgba(76,29,149,.14);color:#211d3f}
+.hero-eyebrow{color:#7c3aed}
+.hero-copy h1{color:#211d3f}
+.hero-copy p{color:#55517a}
+.hero-hand{color:#7c3aed}
+.hero-metric small{color:#7a76a0}
+.hero-metric-value{color:#211d3f}
+.hero-metric-value.mint{color:#7c3aed}
+.hero-metric-note{color:#7a76a0}
+.hero-pill{background:#ffffff;border:1px solid #e7e0fb;color:#211d3f}
+.hero-pill:hover{background:#faf8ff}
+.hero-pill.accent{background:#ffffff;border-color:#e7e0fb;color:#211d3f;font-weight:800;box-shadow:0 10px 24px -6px rgba(76,29,149,.25)}
+.hero-pill.accent:hover{background:#faf8ff;filter:none}
+.hero-go,.hero-pill.accent .hero-go{background:#7c3aed;color:#ffffff}
+.hero-phone,.hero-card .hero-phone,.landing-visual .hero-phone{background:linear-gradient(170deg,#f5f2ff,#e6defc);border:2px solid #2a2150}
+.hero-phone-logo,.landing-visual .hero-phone-logo{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#ffffff}
+.hero-phone b,.hero-card .hero-phone b,.landing-visual .hero-phone b{color:#241b4d}
+.hero-check{background:#22c55e;color:#ffffff;border-color:#ffffff}
+
+/* Scan / upload surfaces */
+.upload-card{border-color:#c4b5fd}
+.upload-card .upload-cam{background:#ede9fe;color:#7c3aed}
+button.upload-card:hover{border-color:#7c3aed;background:#faf8ff}
+.dropzone{background:#faf8ff;border-color:#c4b5fd;color:#4c1d95}
+.dropzone:hover{background:#f1ebfe;border-color:#7c3aed}
+.upload-circle{background:#ede9fe;color:#7c3aed}
+
+/* Inputs: violet focus ring + violet glow */
+.searchbox:focus-within{border-color:#7c3aed;box-shadow:0 0 0 4px rgba(124,58,237,.15)}
+.form-grid input:focus,.form-grid select:focus{border-color:#7c3aed;box-shadow:0 0 0 4px rgba(124,58,237,.15)}
+.auth-form .field input:focus,.auth-form .field select:focus{border-color:#7c3aed;box-shadow:0 0 0 4px rgba(124,58,237,.15)}
+.agent-form input:focus{border-color:#7c3aed;box-shadow:0 0 0 4px rgba(124,58,237,.15)}
+
+/* Brand-tint discs, links and accents (was mint tint + teal) */
+.avatar,.bill-logo-default,.empty-icon,.setting-symbol,.source-chip,.sr-thumb{background:#ede9fe;color:#7c3aed}
+.bill-sheet-head{background:#ede9fe;color:#7c3aed}
+.receipt-thumb{color:#7c3aed}
+.source-scan{background:#7c3aed}
+.file-link{color:#7c3aed}
+.page-footer span{color:#7c3aed}
+.search-result:hover{background:#f6f2ff}
+.filter-tabs button:hover,.filter-tabs button.active{color:#7c3aed;border-bottom-color:#7c3aed}
+.sort-button{color:#4c1d95}
+.agent-card{background:linear-gradient(120deg,#f3efff,#ede9fe);border-color:#ddd0f9}
+.scan-banner{background:linear-gradient(90deg,#f3efff,#ede9fe);border-color:#ddd0f9}
+.scan-banner svg,.agent-head svg{color:#7c3aed}
+.agent-bill-chip{border-color:#c4b5fd;color:#4c1d95}
+.agent-bill-chip:hover{border-color:#7c3aed}
+.agent-more-btn{background:#ede9fe;border-color:#7c3aed;color:#4c1d95}
+.agent-more-btn:hover{background:#e2d9fb}
+
+/* Splash / login / landing */
+.splash{background:#f5f4fa}
+.splash-mark{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#ffffff;box-shadow:0 12px 26px rgba(124,58,237,.30)}
+.splash-name{color:#2a1656}
+.splash-spinner{border-color:#e2d9fb;border-top-color:#7c3aed}
+.login-page{background:#f5f4fa}
+.login-brand-panel{background:linear-gradient(165deg,#4c1d95 0%,#2a1656 55%,#1e123f 100%)}
+.login-brand-panel .brand-mark{background:rgba(255,255,255,.16);color:#ffffff;box-shadow:none}
+.login-tagline{color:#cbc2ee}
+.login-feature-icon{background:rgba(167,139,250,.18);color:#a78bfa}
+.login-features small{color:#a79fd0}
+.login-brand-foot{color:#a79fd0}
+.login-card{box-shadow:0 12px 32px -4px rgba(76,29,149,.10),0 4px 12px -2px rgba(0,0,0,.03)}
+.google-button{box-shadow:0 4px 14px -2px rgba(76,29,149,.12)}
+.login-card-foot span{color:#7c3aed}
+.login-back:hover{color:#7c3aed}
+.landing-page{background:#f5f4fa}
+.landing-nav{background:rgba(245,244,250,.88);border-bottom-color:#e9e4f8}
+.landing-nav .brand-name{color:#2a1656}
+.landing-links a:hover{color:#7c3aed}
+.landing-login-btn{color:#4c1d95}
+.landing-login-btn:hover{background:#f1ebfe}
+.landing-chip{border-color:#e9e4f8}
+.landing-chip-b{color:#7c3aed}
+.landing-step-num{background:#7c3aed}
+
+/* Guided tour: violet spotlight ring (PR #9 translucency kept) */
+.tour-spot{box-shadow:0 0 0 9999px rgba(22,14,43,.62),0 0 0 2px #7c3aed}
+.tour-spot::after{border-color:rgba(124,58,237,.55)}
+.tour-card{box-shadow:0 24px 60px -12px rgba(22,14,43,.35)}
+.tour-step-count{color:#7c3aed}
+.tour-dots i{background:#ddd2f7}
+.tour-dots i.on{background:#7c3aed}
+.tour-skip:hover{color:#7c3aed}
+.tour-back{color:#4c1d95}
+.tour-next{background:#7c3aed;border-color:#7c3aed;box-shadow:0 4px 16px -2px rgba(124,58,237,.35)}
+.tour-next:hover{background:#6d28d9}
+
+/* Language toggle: violet active side */
+.lang-toggle{background:#f0ebfd;border-color:#e0d6f9}
+.lang-toggle button{color:#6f6a8f}
+.lang-toggle button.on{background:#7c3aed;box-shadow:0 3px 10px rgba(124,58,237,.28)}
+.lang-toggle button:not(.on):hover{color:#4c1d95}
+
+/* ---- Dark mode: plum surfaces, deep-violet hero ---- */
+.app-shell.dark{--ink:#f1eefc;--muted:#9a94b8;--line:#2e2752;--paper:#1e1830;--cream:#16121f;background:#16121f;color:#f1eefc}
+.app-shell.dark .main-area{background:#16121f}
+.app-shell.dark .sidebar{background:#1e1830;border-right-color:#2e2752}
+.app-shell.dark .brand,.app-shell.dark .brand-name{color:#f1eefc}
+.app-shell.dark .brand-caption,.app-shell.dark .sidebar-bottom{color:#8d85ad}
+.app-shell.dark .sidebar-bottom{border-color:#2e2752}
+.app-shell.dark .nav-item{color:#b3acd0}
+.app-shell.dark .nav-item:hover{background:#251d3f;color:#ffffff}
+.app-shell.dark .nav-item.selected{background:#7c3aed;color:#ffffff}
+.app-shell.dark .sidebar-note{background:#251d3f;border-color:#2e2752;color:#b3acd0}
+.app-shell.dark .sidebar-note b{color:#f1eefc}
+.app-shell.dark .panel,.app-shell.dark .summary-card,.app-shell.dark .rail-card,.app-shell.dark .intro-card,.app-shell.dark .gmail-card,.app-shell.dark .modal,.app-shell.dark .upload-card{background:#1e1830;border-color:#2e2752;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.app-shell.dark .bill-list{background:#1e1830;border-color:#2e2752}
+.app-shell.dark .bill-list .bill-row{border-bottom-color:#2e2752}
+.app-shell.dark .bill-row:hover{background:#251d3f}
+.app-shell.dark .searchbox,.app-shell.dark .icon-button{background:#1e1830;border-color:#2e2752;color:#cbc2ee}
+.app-shell.dark .form-grid input,.app-shell.dark .form-grid select,.app-shell.dark .auth-form .field input,.app-shell.dark .auth-form .field select{background:#16121f;border-color:#2e2752;color:#f1eefc}
+.app-shell.dark .detail-grid{background:#2e2752;border-color:#2e2752}
+.app-shell.dark .detail-grid>div{background:#16121f}
+.app-shell.dark .company-strip{background:#16121f;border-color:#2e2752}
+.app-shell.dark .secondary-button,.app-shell.dark .soft-button{background:#1e1830;color:#a78bfa;border-color:#2e2752}
+.app-shell.dark .secondary-button:hover,.app-shell.dark .soft-button:hover{background:#251d3f;border-color:#3b3266}
+.app-shell.dark .primary-button{background:#7c3aed;border-color:#7c3aed;color:#ffffff}
+.app-shell.dark .primary-button:hover{background:#6d28d9;border-color:#6d28d9}
+.app-shell.dark .sync-gmail-btn{background:#7c3aed}
+.app-shell.dark .sync-gmail-btn:hover{background:#6d28d9}
+.app-shell.dark .dropzone{background:#16121f;border-color:#3b3266;color:#cbc2ee}
+.app-shell.dark .dropzone:hover{background:#1e1830;border-color:#a78bfa}
+.app-shell.dark .agent-card,.app-shell.dark .scan-banner{background:#1e1830;border-color:#2e2752}
+.app-shell.dark .agent-answer,.app-shell.dark .agent-bill-chip{background:#16121f;border-color:#2e2752;color:#f1eefc}
+.app-shell.dark .agent-form input{background:#16121f;border-color:#2e2752;color:#f1eefc}
+.app-shell.dark .search-results{background:#1e1830;border-color:#2e2752}
+.app-shell.dark .search-result:hover{background:#251d3f}
+.app-shell.dark .warranty-bar{background:#2e2752}
+.app-shell.dark .warranty-drawer{background:#16121f}
+.app-shell.dark .bill-sheet{background:#1e1830;border-color:#2e2752}
+.app-shell.dark .bill-sheet-head{background:#16121f;color:#a78bfa}
+.app-shell.dark .donut-hole{background:#1e1830}
+.app-shell.dark .sort-button{background:#1e1830;border-color:#2e2752;color:#a78bfa}
+.app-shell.dark .sort-button:hover{background:#251d3f}
+.app-shell.dark .eyebrow{color:#a78bfa}
+.app-shell.dark ::selection{background:#7c3aed;color:#ffffff}
+.app-shell.dark .avatar,.app-shell.dark .bill-logo-default,.app-shell.dark .empty-icon,.app-shell.dark .setting-symbol,.app-shell.dark .source-chip,.app-shell.dark .sr-thumb{background:#2a2150;color:#a78bfa}
+.app-shell.dark .hero-card{background:linear-gradient(120deg,#2a1656 0%,#22124a 55%,#1e123f 100%);border-color:#2e2752;color:#ffffff}
+.app-shell.dark .hero-eyebrow{color:#a78bfa}
+.app-shell.dark .hero-copy h1{color:#ffffff}
+.app-shell.dark .hero-copy p{color:#cbc2ee}
+.app-shell.dark .hero-hand{color:#a78bfa}
+.app-shell.dark .hero-metric small{color:#a79fd0}
+.app-shell.dark .hero-metric-value{color:#ffffff}
+.app-shell.dark .hero-metric-value.mint{color:#a78bfa}
+.app-shell.dark .hero-metric-note{color:#a79fd0}
+.app-shell.dark .hero-pill{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#ffffff}
+.app-shell.dark .hero-pill:hover{background:rgba(255,255,255,.16)}
+.app-shell.dark .hero-pill.accent{background:#7c3aed;border-color:#7c3aed;color:#ffffff;box-shadow:0 8px 22px -4px rgba(124,58,237,.5)}
+.app-shell.dark .hero-go{background:#a78bfa;color:#241445}
+.app-shell.dark .hero-pill.accent .hero-go{background:#ffffff;color:#7c3aed}
+.splash.dark{background:#16121f}
+.splash.dark .splash-spinner{border-color:#2e2752;border-top-color:#a78bfa}
+.login-page.dark{background:#16121f}
+.login-page.dark .login-card{background:#1e1830;border-color:#2e2752}
+.login-page.dark .login-card-foot{border-color:#2e2752}
+.login-page.dark .google-button{background:#16121f;border-color:#2e2752}
+.login-page.dark .google-button:hover{background:#251d3f}
+.login-page.dark .login-divider::before,.login-page.dark .login-divider::after{background:#2e2752}
+.login-page.dark .login-form .field input{background:#16121f;border-color:#2e2752}
+.login-page.dark .login-form .field input:focus{background:#16121f;border-color:#7c3aed}
+.landing-page.dark{background:#16121f}
+.landing-page.dark .landing-nav{background:rgba(22,18,31,.88);border-color:#2e2752}
+.landing-page.dark .landing-login-btn{border-color:#2e2752;color:#a78bfa}
+.landing-page.dark .landing-login-btn:hover{background:#251d3f}
+.landing-page.dark .landing-feature-card,.landing-page.dark .landing-step,.landing-page.dark .landing-chip{background:#1e1830;border-color:#2e2752}
+.tour-root.dark .tour-card{background:rgba(30,24,48,.88);border-color:#2e2752}
+.tour-root.dark .tour-arrow{background:rgba(30,24,48,.88)}
+.tour-root.dark .tour-arrow.below{border-left-color:#2e2752;border-top-color:#2e2752}
+.tour-root.dark .tour-arrow.above{border-right-color:#2e2752;border-bottom-color:#2e2752}
+.tour-root.dark .tour-step-count{color:#a78bfa}
+.tour-root.dark .tour-back{background:#1e1830;border-color:#2e2752;color:#a78bfa}
+.tour-root.dark .tour-back:hover{background:#251d3f}
+.tour-root.dark .tour-skip:hover{color:#a78bfa}
+.tour-root.dark .tour-dots i{background:#2e2752}
+.tour-root.dark .tour-dots i.on{background:#7c3aed}
+.tour-root.dark .tour-next{background:#7c3aed;border-color:#7c3aed;color:#ffffff}
+.tour-root.dark .tour-next:hover{background:#6d28d9;filter:none}
+.app-shell.dark .lang-toggle,.landing-page.dark .lang-toggle,.login-page.dark .lang-toggle{background:#16121f;border-color:#2e2752}
+.app-shell.dark .lang-toggle button.on,.landing-page.dark .lang-toggle button.on,.login-page.dark .lang-toggle button.on{background:#7c3aed;color:#ffffff}
+
+/* Purple theme addendum: pale-green dark-mode text tints
+   (#e6f4ea / #c9d8d2 / #7d948c) left over from the teal family
+   become plum-tinted whites so nothing teal leaks in dark mode. */
+.app-shell.dark .agent-card,.app-shell.dark .scan-banner,.app-shell.dark .upload-card{color:#f1eefc}
+.app-shell.dark .searchbox input{color:#f1eefc}
+.app-shell.dark .bill-meta b,.app-shell.dark .sr-amount{color:#cbc2ee}
+.app-shell.dark .bill-sheet pre{color:#cbc2ee}
+.landing-page.dark,.login-page.dark,.splash.dark{color:#f1eefc}
+.landing-page.dark .landing-nav .brand-name{color:#f1eefc}
+.splash.dark .splash-name{color:#f1eefc}
+.login-page.dark .google-button{color:#f1eefc}
+.login-page.dark .login-form .field input{color:#f1eefc}
+.login-page.dark .login-form .field span{color:#cbc2ee}
+.login-page.dark .login-divider{color:#9a94b8}
+.login-brand-panel .brand-caption{color:#a79fd0}
+.app-shell.dark .lang-toggle button:not(.on):hover,.landing-page.dark .lang-toggle button:not(.on):hover,.login-page.dark .lang-toggle button:not(.on):hover{color:#f1eefc}
