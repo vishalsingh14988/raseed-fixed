@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Bell, Check, ChevronDown, ClipboardList, FileText, Home, Search,
+  Bell, Check, ChevronDown, ClipboardList, Download, FileText, Home, Lock, Search,
   ShieldCheck, Settings, Upload, Camera, X, Clock3, Trash2, ExternalLink,
   Plus, RefreshCw, Pencil, Moon, Sun, Heart, FileCheck2, LogOut, UserRound, LogIn, Mail, Receipt, Wallet, Sparkles, Languages
 } from "lucide-react";
@@ -393,6 +393,72 @@ const STRINGS = {
     "bill.editDetails": "Edit details",
     "warranty.expiredAria": "Warranty expired",
     "warranty.daysLeftAria": "{n} days of warranty left",
+    "hero.secureBadge": "VAULT SECURE · YOUR BILLS STAY PRIVATE",
+    "hero.autoSynced": "Auto-synced from Gmail",
+    "hero.vault": "Vault",
+    "hero.coverage": "coverage",
+    "stat.thisMonth": "+{n} this month",
+    "stat.coveredPct": "{pct}% covered",
+    "stat.actionRequired": "Action required",
+    "home.scanSub": "Add physical bills or PDFs for zero-effort organization",
+    "home.scanSupport": "Supports invoices, shop slips, warranty cards, and digital receipts",
+    "home.scanOcr": "Automatic OCR extraction for items, totals & expiry dates",
+    "home.scanPrivate": "Private to your personal vault",
+    "home.browseFiles": "Browse Files",
+    "home.upcomingExpiries": "Upcoming Expiries",
+    "home.expiriesSub": "Stay ahead of maintenance & service claims",
+    "home.expiriesFoot": "Full warranty details live in the Warranty Tracker.",
+    "home.syncBannerTitle": "Smart Sync Connected",
+    "home.syncBannerSub": "Gmail auto-import is on — new invoice emails are added to your vault automatically.",
+    "ledger.title": "Invoice Ledger",
+    "ledger.autoSynced": "AUTO-SYNCED",
+    "ledger.sub": "All your invoices, bills and digital receipts, organized in one private vault.",
+    "ledger.searchPlaceholder": "Search merchant, product, or invoice…",
+    "ledger.uploadNew": "Upload New Bill",
+    "ledger.totalProtected": "Total Protected across {n} Bills",
+    "ledger.summarySub": "Every bill in your vault, counted once — nothing hidden.",
+    "ledger.exportCsv": "Export CSV",
+    "ledger.all": "All",
+    "ledger.sortBy": "Sort by:",
+    "ledger.sort.dateNew": "Purchase Date (Newest)",
+    "ledger.sort.dateOld": "Purchase Date (Oldest)",
+    "ledger.sort.amountHigh": "Amount (High to Low)",
+    "ledger.sort.amountLow": "Amount (Low to High)",
+    "ledger.col.product": "PRODUCT & MERCHANT",
+    "ledger.col.category": "CATEGORY",
+    "ledger.col.date": "PURCHASE DATE",
+    "ledger.col.amount": "AMOUNT",
+    "ledger.col.status": "WARRANTY STATUS",
+    "ledger.col.actions": "ACTIONS",
+    "ledger.viewBill": "View Bill",
+    "ledger.showing": "Showing {a}–{b} of {n} bills",
+    "ledger.vaultNote": "Saved safely in your personal vault",
+    "rem.activeCount": "{n} Active Reminders",
+    "rem.sub": "Automated alerts before a warranty runs out — while you can still act on it.",
+    "rem.gmailActive": "Gmail Auto-Sync Active",
+    "rem.syncTitle": "Zero-Friction Document Sync",
+    "rem.syncSubConnected": "Automated reminders with zero manual tracking. Connected to {email}.",
+    "rem.syncSubDisconnected": "Connect Gmail in Settings and invoice emails will flow into your vault automatically.",
+    "rem.runCheck": "Run Check",
+    "rem.alertsTitle": "Scheduled Vault Alerts",
+    "rem.sortedBy": "SORTED BY URGENCY",
+    "rem.expiresOn": "Expires on {date}",
+    "rem.timeline": "Warranty Timeline",
+    "rem.daysLapsed": "{a} of {b} Days Lapsed",
+    "rem.viewInvoice": "View Invoice",
+    "rem.channelsTitle": "Delivery Channels",
+    "rem.channelsSub": "How your warranty alerts reach you.",
+    "rem.inapp": "In-App Reminders",
+    "rem.inappSub": "Alerts appear here and on the bell icon, 30, 7 and 1 day before expiry.",
+    "rem.emailAlerts": "Email Alerts",
+    "rem.emailSub": "A summary in your inbox before a warranty ends.",
+    "rem.comingSoon": "Coming soon",
+    "rem.cadenceTitle": "Standard Cadence Protocol",
+    "rem.cadence30": "Early Notice",
+    "rem.cadence7": "Action Alert",
+    "rem.cadence1": "Final Call",
+    "rem.helpTitle": "Need to Claim Warranty?",
+    "rem.helpCopy": "Keep the original invoice and warranty card handy — most brands ask for the invoice number when you raise a claim. Open any alert here to view its invoice.",
   },
   hi: {
     "brandCaption": "आपका निजी बिल वॉल्ट",
@@ -737,6 +803,72 @@ const STRINGS = {
     "bill.editDetails": "जानकारी बदलें",
     "warranty.expiredAria": "वारंटी खत्म हो गई",
     "warranty.daysLeftAria": "वारंटी के {n} दिन बचे",
+    "hero.secureBadge": "वॉल्ट सुरक्षित · आपके बिल निजी रहते हैं",
+    "hero.autoSynced": "Gmail से ऑटो-सिंक",
+    "hero.vault": "वॉल्ट",
+    "hero.coverage": "कवरेज",
+    "stat.thisMonth": "+{n} इस महीने",
+    "stat.coveredPct": "{pct}% कवर",
+    "stat.actionRequired": "कार्रवाई ज़रूरी",
+    "home.scanSub": "बिना मेहनत के संगठन के लिए कागज़ी बिल या PDF जोड़ें",
+    "home.scanSupport": "इनवॉइस, दुकान की पर्ची, वारंटी कार्ड और डिजिटल रसीदें चलती हैं",
+    "home.scanOcr": "सामान, कुल रकम और एक्सपायरी तारीख के लिए ऑटोमैटिक OCR",
+    "home.scanPrivate": "आपके निजी वॉल्ट तक ही सीमित",
+    "home.browseFiles": "फ़ाइलें चुनें",
+    "home.upcomingExpiries": "आने वाली एक्सपायरी",
+    "home.expiriesSub": "मेंटेनेंस और सर्विस क्लेम से पहले तैयार रहें",
+    "home.expiriesFoot": "वारंटी की पूरी जानकारी वारंटी ट्रैकर में है।",
+    "home.syncBannerTitle": "स्मार्ट सिंक कनेक्टेड",
+    "home.syncBannerSub": "Gmail ऑटो-इम्पोर्ट चालू है — नए इनवॉइस ईमेल अपने आप आपके वॉल्ट में जुड़ते हैं।",
+    "ledger.title": "इनवॉइस लेजर",
+    "ledger.autoSynced": "ऑटो-सिंक",
+    "ledger.sub": "आपके सभी इनवॉइस, बिल और डिजिटल रसीदें, एक निजी वॉल्ट में व्यवस्थित।",
+    "ledger.searchPlaceholder": "दुकान, प्रोडक्ट या इनवॉइस खोजें…",
+    "ledger.uploadNew": "नया बिल अपलोड करें",
+    "ledger.totalProtected": "कुल {n} बिलों में सुरक्षित",
+    "ledger.summarySub": "आपके वॉल्ट का हर बिल, एक बार गिना गया — कुछ छिपा नहीं।",
+    "ledger.exportCsv": "CSV निर्यात",
+    "ledger.all": "सभी",
+    "ledger.sortBy": "क्रम:",
+    "ledger.sort.dateNew": "खरीद तारीख (नवीनतम)",
+    "ledger.sort.dateOld": "खरीद तारीख (सबसे पुरानी)",
+    "ledger.sort.amountHigh": "रकम (अधिक से कम)",
+    "ledger.sort.amountLow": "रकम (कम से अधिक)",
+    "ledger.col.product": "प्रोडक्ट और दुकान",
+    "ledger.col.category": "श्रेणी",
+    "ledger.col.date": "खरीद तारीख",
+    "ledger.col.amount": "रकम",
+    "ledger.col.status": "वारंटी स्थिति",
+    "ledger.col.actions": "एक्शन",
+    "ledger.viewBill": "बिल देखें",
+    "ledger.showing": "{n} बिलों में से {a}–{b} दिख रहे हैं",
+    "ledger.vaultNote": "आपके निजी वॉल्ट में सुरक्षित",
+    "rem.activeCount": "{n} सक्रिय रिमाइंडर",
+    "rem.sub": "वारंटी खत्म होने से पहले ऑटोमैटिक अलर्ट — जब आप अभी कुछ कर सकें।",
+    "rem.gmailActive": "Gmail ऑटो-सिंक सक्रिय",
+    "rem.syncTitle": "ज़ीरो-फ्रिक्शन डॉक्यूमेंट सिंक",
+    "rem.syncSubConnected": "बिना मैनुअल ट्रैकिंग के ऑटोमैटिक रिमाइंडर। {email} से कनेक्टेड।",
+    "rem.syncSubDisconnected": "सेटिंग्स में Gmail कनेक्ट करें और इनवॉइस ईमेल अपने आप आपके वॉल्ट में आएंगे।",
+    "rem.runCheck": "चेक चलाएं",
+    "rem.alertsTitle": "शेड्यूल किए वॉल्ट अलर्ट",
+    "rem.sortedBy": "ज़रूरत के क्रम में",
+    "rem.expiresOn": "{date} को खत्म",
+    "rem.timeline": "वारंटी टाइमलाइन",
+    "rem.daysLapsed": "{b} दिनों में से {a} बीत गए",
+    "rem.viewInvoice": "इनवॉइस देखें",
+    "rem.channelsTitle": "डिलीवरी चैनल",
+    "rem.channelsSub": "आपके वारंटी अलर्ट आप तक कैसे पहुँचते हैं।",
+    "rem.inapp": "इन-ऐप रिमाइंडर",
+    "rem.inappSub": "अलर्ट यहाँ और घंटी आइकन पर दिखते हैं, एक्सपायरी से 30, 7 और 1 दिन पहले।",
+    "rem.emailAlerts": "ईमेल अलर्ट",
+    "rem.emailSub": "वारंटी खत्म होने से पहले आपके इनबॉक्स में सारांश।",
+    "rem.comingSoon": "जल्द आ रहा है",
+    "rem.cadenceTitle": "मानक कैडेंस प्रोटोकॉल",
+    "rem.cadence30": "प्रारंभिक सूचना",
+    "rem.cadence7": "एक्शन अलर्ट",
+    "rem.cadence1": "अंतिम कॉल",
+    "rem.helpTitle": "वारंटी क्लेम करना है?",
+    "rem.helpCopy": "मूल इनवॉइस और वारंटी कार्ड पास रखें — क्लेम करते समय ज़्यादातर ब्रांड इनवॉइस नंबर माँगते हैं। इनवॉइस देखने के लिए यहाँ कोई भी अलर्ट खोलें।",
   },
 };
 let CURRENT_LANG = "en";
@@ -1368,6 +1500,10 @@ function App() {
   const [uploadOpen, setUploadOpen] = useState(false);
   const [selectedBill, setSelectedBill] = useState(null);
   const [spendingOpen, setSpendingOpen] = useState(false);
+  const [ledgerTab, setLedgerTab] = useState("All");
+  const [ledgerQuery, setLedgerQuery] = useState("");
+  const [ledgerSort, setLedgerSort] = useState("date-new");
+  const [syncBannerOff, setSyncBannerOff] = useState(false);
   const [agentQ, setAgentQ] = useState("");
   const [agentAnswer, setAgentAnswer] = useState("");
   const [agentBills, setAgentBills] = useState([]);
@@ -1850,6 +1986,69 @@ function App() {
     let acc = 0; const parts = spending.map(([, v], i) => { const start = (acc / total) * 100; acc += v; return `${DONUT_COLORS[i % DONUT_COLORS.length]} ${start}% ${(acc / total) * 100}%`; });
     return `conic-gradient(${parts.join(", ")})`;
   }, [spending]);
+  // Stitch rebuild helpers: the Invoice Ledger works off the full
+  // vault (summaryBills) with its own search / status tabs / sort, so
+  // it never fights the server-filtered `bills` list that the
+  // Warranty Tracker and the Reminders fallback still use.
+  const vaultBills = useMemo(() => (summaryBills.length ? summaryBills : bills), [summaryBills, bills]);
+  const latestBill = useMemo(() => {
+    if (!vaultBills.length) return null;
+    return [...vaultBills].sort((a, b) => String(b.created_at || b.purchase_date || "").localeCompare(String(a.created_at || a.purchase_date || "")))[0];
+  }, [vaultBills]);
+  const billsThisMonth = useMemo(() => {
+    const ym = new Date().toISOString().slice(0, 7);
+    return vaultBills.filter(b => String(b.purchase_date || "").startsWith(ym)).length;
+  }, [vaultBills]);
+  const coveredPct = useMemo(() => {
+    const withWarranty = vaultBills.filter(b => b.warranty_lifetime || b.warranty_end);
+    if (!withWarranty.length) return null;
+    const active = withWarranty.filter(b => b.warranty_status === "Active").length;
+    return Math.round((active / withWarranty.length) * 100);
+  }, [vaultBills]);
+  const LEDGER_TABS = ["All", "Active", "Expiring Soon", "Expired"];
+  const ledgerBills = useMemo(() => {
+    const needle = ledgerQuery.trim().toLowerCase();
+    let list = vaultBills.filter(b => {
+      if (ledgerTab !== "All" && b.warranty_status !== ledgerTab) return false;
+      if (!needle) return true;
+      return [b.product, b.seller, b.category, b.invoice_no, b.order_no, b.original_filename].map(v => String(v || "").toLowerCase()).join(" ").includes(needle);
+    });
+    const byDate = (a, b) => String(a.purchase_date || "").localeCompare(String(b.purchase_date || ""));
+    const byAmt = (a, b) => (Number(a.amount) || 0) - (Number(b.amount) || 0);
+    if (ledgerSort === "date-old") list = [...list].sort(byDate);
+    else if (ledgerSort === "amount-high") list = [...list].sort((a, b) => byAmt(b, a));
+    else if (ledgerSort === "amount-low") list = [...list].sort(byAmt);
+    else list = [...list].sort((a, b) => byDate(b, a));
+    return list;
+  }, [vaultBills, ledgerTab, ledgerQuery, ledgerSort]);
+  function exportCsv() {
+    const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const linesOut = [["Product", "Seller", "Category", "Purchase Date", "Amount (INR)", "Warranty Status", "Warranty Ends", "Invoice No", "Order No"].map(esc).join(",")];
+    for (const b of vaultBills) linesOut.push([b.product || "", b.seller || "", b.category || "", b.purchase_date || "", b.amount ?? "", b.warranty_status || "", b.warranty_lifetime ? "Lifetime" : (b.warranty_end || ""), b.invoice_no || "", b.order_no || ""].map(esc).join(","));
+    const url = URL.createObjectURL(new Blob([linesOut.join("\n")], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "raseed-bills.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  // Reminders (Stitch): persisted alerts sorted by urgency (fewest
+  // days left first), each matched back to its bill for the timeline
+  // and the View Invoice action.
+  const sortedReminders = useMemo(() => {
+    if (!Array.isArray(reminders)) return [];
+    return [...reminders].sort((a, b) => {
+      const da = (a.days_left === null || a.days_left === undefined) ? Number.POSITIVE_INFINITY : a.days_left;
+      const db = (b.days_left === null || b.days_left === undefined) ? Number.POSITIVE_INFINITY : b.days_left;
+      return da - db;
+    });
+  }, [reminders]);
+  function reminderBill(r) {
+    if (!r) return null;
+    if (r.bill_id) { const byId = vaultBills.find(b => b.id === r.bill_id); if (byId) return byId; }
+    return vaultBills.find(b => b.warranty_end === r.warranty_end && (b.product === r.product || b.seller === r.seller)) || null;
+  }
+
   const pageTitle = activeNav === "Home" ? (auth ? t("greetingName", { name: firstName }) : t("greeting")) : navLabel(activeNav);
   const pageSubtitle = activeNav === "Home" ? t("sub.home") :
     activeNav === "My Bills" ? t("sub.bills") :
@@ -1926,7 +2125,7 @@ function App() {
           </div>
         </header>
 
-        {activeNav !== "Home" && (
+        {activeNav !== "Home" && activeNav !== "My Bills" && !(activeNav === "Reminders" && reminders !== null) && (
           <section className="welcome">
             <div><div className="eyebrow">NAMASTE{auth ? `, ${firstName.toUpperCase()}` : ""}</div><h1>{pageTitle} <Heart className="heart" size={26} /></h1><p>{pageSubtitle}</p></div>
           </section>
@@ -1938,57 +2137,84 @@ function App() {
         {gmailResult && activeNav !== "My Bills" && <div className="notice"><Check size={17} /><span>{gmailResult}</span><button onClick={() => setGmailResult("")}><X size={16} /></button></div>}
 
         {activeNav === "Home" && (
-          <div className="home-grid">
-            <div className="home-left">
-              <section className="hero-card">
-                <div className="hero-copy">
-                  <div className="eyebrow hero-eyebrow">{t("brandCaption")}</div>
-                  <h1>{auth ? t("greetingName", { name: firstName }) : t("greeting")} 👋</h1>
-                  <p>{t("hero.copy")}</p>
-                  {!guest && (
-                    <div className="hero-metrics">
-                      <div className="hero-metric"><small>{t("stat.totalSpent")}</small><b className="hero-metric-value">{money(counts.totalSpent || null)}</b></div>
-                      <div className="hero-metric"><small>{t("stat.activeWarranties")}</small><b className="hero-metric-value mint">{counts.active}</b><span className="hero-metric-note">{t("stat.currentlyCovered")}</span></div>
-                    </div>
-                  )}
-                  {auth !== null && (guest
-                    ? <a className="hero-pill hero-pill-link" href={`${API}/api/auth/google`}><LogIn size={17} /> {t("hero.loginPill")} <span className="hero-go">→</span></a>
-                    : <button className="hero-pill accent" onClick={() => setUploadOpen(true)}><Upload size={16} /> {t("hero.uploadPill")} <span className="hero-go">→</span></button>)}
-                  <span className="hero-hand">{t("hero.hand")}</span>
+          <div className="st-home">
+            <section className="hero-card st-hero">
+              <div className="hero-copy">
+                <div className="st-hero-badges">
+                  <span className="st-badge"><ShieldCheck size={11} /> {t("hero.secureBadge")}</span>
+                  {gmailStatus?.connected && <span className="st-badge sync"><RefreshCw size={11} /> {t("hero.autoSynced")}</span>}
                 </div>
+                <h1>{auth ? t("greetingName", { name: firstName }) : t("greeting")} 👋</h1>
+                <p>{t("hero.copy")}</p>
+                {auth !== null && (guest
+                  ? <a className="hero-pill hero-pill-link" href={`${API}/api/auth/google`}><LogIn size={17} /> {t("hero.loginPill")} <span className="hero-go">→</span></a>
+                  : <button className="hero-pill accent" onClick={() => setUploadOpen(true)}><Upload size={16} /> {t("hero.uploadPill")} <span className="hero-go">→</span></button>)}
+                <span className="hero-hand"><i className="st-hand-dot" />{t("hero.hand")}</span>
+              </div>
+              {latestBill ? (
+                <button className="st-vault-card" onClick={() => setSelectedBill(latestBill)}>
+                  <span className="st-vault-head"><span className="st-vault-brand"><span className="st-vault-mark"><Receipt size={13} /></span>रसीद • {t("hero.vault")}</span><Status status={latestBill.warranty_status} /></span>
+                  <b className="st-vault-product">{latestBill.product || latestBill.original_filename || t("untitledBill")}</b>
+                  <span className="st-vault-meta">{latestBill.seller || t("purchase")}{latestBill.invoice_no ? ` · ${latestBill.invoice_no}` : latestBill.order_no ? ` · ${latestBill.order_no}` : ""}</span>
+                  <span className="st-vault-foot"><b>{money(latestBill.amount)}</b><span>{latestBill.warranty_lifetime ? t("pill.lifetime") : latestBill.warranty_months ? `${t("bill.months", { n: latestBill.warranty_months })} ${t("hero.coverage")}` : formatDate(latestBill.purchase_date)}</span></span>
+                </button>
+              ) : (
                 <div className="hero-art"><div className="hero-phone"><span className="hero-phone-logo"><ClipboardList size={22} /></span><b>रसीद</b><span className="hero-check">✓</span></div></div>
+              )}
+            </section>
+
+            <section className="summary-grid" data-tour="stats" aria-label={t("stat.summaryAria")}>
+              <div className="summary-card st-stat"><div className="st-stat-top"><small>{t("stat.totalBills")}</small><span className="stat-tile" style={{ background: "#ede9fe", color: "#7c3aed" }}><FileText size={17} /></span></div><div className="st-stat-bottom"><b>{counts.all}</b><span className="st-stat-cap">{billsThisMonth > 0 ? t("stat.thisMonth", { n: billsThisMonth }) : t("stat.savedInVault")}</span></div></div>
+              <div className="summary-card st-stat"><div className="st-stat-top"><small>{t("stat.totalSpent")}</small><span className="stat-tile" style={{ background: "#ffe4e6", color: "#e11d48" }}><Wallet size={17} /></span></div><div className="st-stat-bottom"><b>{money(counts.totalSpent || null)}</b><span className="st-stat-cap">{t("stat.acrossBills", { n: counts.all })}</span></div></div>
+              <div className="summary-card st-stat"><div className="st-stat-top"><small>{t("stat.activeWarranties")}</small><span className="stat-tile" style={{ background: "#ede9fe", color: "#7c3aed" }}><ShieldCheck size={17} /></span></div><div className="st-stat-bottom"><b>{counts.active}</b><span className="st-stat-cap">{coveredPct !== null ? t("stat.coveredPct", { pct: coveredPct }) : t("stat.currentlyCovered")}</span></div></div>
+              <div className="summary-card st-stat"><div className="st-stat-top"><small>{t("stat.expiringSoon")}</small><span className="stat-tile" style={{ background: "#ffedd5", color: "#d97706" }}><Clock3 size={17} /></span></div><div className="st-stat-bottom"><b>{counts.soon}</b><span className={`st-stat-cap ${counts.soon > 0 ? "alert" : ""}`}>{counts.soon > 0 ? t("stat.actionRequired") : t("stat.inNext30")}</span></div></div>
+            </section>
+
+            <div className="st-home-row">
+              <section className="panel st-scan-panel" data-tour="upload">
+                <div className="st-panel-head"><div><h3>{t("uploadCard.title")}</h3><p>{t("home.scanSub")}</p></div><Upload size={17} className="st-panel-head-ico" /></div>
+                {guest ? <p className="rail-empty">{t("uploadCard.guestSub")}</p> : (<>
+                  <div className="st-dropzone" role="button" tabIndex={0} onClick={() => setUploadOpen(true)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setUploadOpen(true); } }}>
+                    <span className="st-drop-ico"><Upload size={24} /></span>
+                    <b>{t("uploadCard.sub")}</b>
+                    <span className="st-drop-sub">{t("home.scanSupport")}</span>
+                    <span className="st-ocr"><Sparkles size={12} /> {t("home.scanOcr")}</span>
+                    <span className="st-file-chips"><span>PDF</span><span>PNG</span><span>JPG</span><span>HEIC</span></span>
+                  </div>
+                  <div className="st-scan-foot"><span className="st-scan-private"><Lock size={12} /> {t("home.scanPrivate")}</span><button className="st-browse" onClick={() => setUploadOpen(true)}>{t("home.browseFiles")}</button></div>
+                </>)}
               </section>
 
-              <section className="summary-grid" data-tour="stats" aria-label={t("stat.summaryAria")}>
-                <div className="summary-card"><span className="stat-tile" style={{ background: "#ede9fe" }}>📄</span><div><small>{t("stat.totalBills")}</small><b>{counts.all}</b><span>{t("stat.savedInVault")}</span></div></div>
-                <div className="summary-card"><span className="stat-tile" style={{ background: "#ffe4e6" }}>👛</span><div><small>{t("stat.totalSpent")}</small><b>{money(counts.totalSpent || null)}</b><span>{t("stat.acrossBills", { n: counts.all })}</span></div></div>
-                <div className="summary-card"><span className="stat-tile" style={{ background: "#d1fae5" }}>🛡️</span><div><small>{t("stat.activeWarranties")}</small><b>{counts.active}</b><span>{t("stat.currentlyCovered")}</span></div></div>
-                <div className="summary-card"><span className="stat-tile" style={{ background: "#ffedd5" }}>⌛</span><div><small>{t("stat.expiringSoon")}</small><b>{counts.soon}</b><span>{t("stat.inNext30")}</span></div></div>
-              </section>
+              <div className="st-home-side">
+                <section className="panel st-expiries" data-tour="warranty-reminders">
+                  <div className="st-panel-head"><div><h3>{t("home.upcomingExpiries")}</h3><p>{t("home.expiriesSub")}</p></div><button className="text-button view-all" onClick={() => navigate("Reminders")}>{t("viewAll")}</button></div>
+                  {warrantyBills.length === 0 ? <p className="rail-empty">{t("rail.warrantyEmpty")}</p>
+                    : warrantyBills.map(bill => { const left = daysLeft(bill.warranty_end); return (
+                      <button className="wrow" key={bill.id} onClick={() => setSelectedBill(bill)}>
+                        <BillLogo bill={bill} hideBadge />
+                        <span className="bill-main"><b>{bill.product || bill.seller || t("untitledBill")}</b><small>{(bill.category ? catLabel(bill.category) : t("purchase"))}{bill.seller ? ` • ${bill.seller}` : ""}</small></span>
+                        <span className={`days-pill ${bill.warranty_lifetime ? "green" : left !== null && left < 0 ? "pink" : left !== null && left <= 30 ? "amber" : "green"}`}>{bill.warranty_lifetime ? t("pill.lifetime") : left === null ? "—" : left < 0 ? t("status.expired") : t("chip.daysLeft", { n: left })}</span>
+                      </button>); })}
+                  <div className="st-expiries-foot"><span>{t("home.expiriesFoot")}</span><button className="text-button view-all" onClick={() => navigate("Warranty Tracker")}>{t("nav.warranty")} →</button></div>
+                </section>
+
+                <section className="panel rail-card st-spending">
+                  <div className="panel-heading"><div><div className="eyebrow">{t("spending.eyebrow")}</div><h2>{t("spending.title")}</h2></div><span className="rail-select">{t("spending.allTime")}</span></div>
+                  {spending.length === 0 ? <p className="rail-empty">{t("spending.empty")}</p>
+                    : <div className="donut-wrap"><div className="donut" style={{ background: donutGradient }}><div className="donut-hole"><b>{money(counts.totalSpent || null)}</b><span>{t("spending.total")}</span></div></div>
+                      <div className="donut-legend">{spending.slice(0, 4).map(([cat, amt], i) => <div className="lrow" key={cat}><i style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} /><span className="lrow-name">{catLabel(cat)}</span><span className="lrow-pct">{counts.totalSpent ? Math.round((amt / counts.totalSpent) * 100) : 0}%</span><b>{money(amt)}</b></div>)}</div></div>}
+                  {spending.length > 4 && <button className="see-more-btn" onClick={() => setSpendingOpen(true)}>{t("spending.seeMore", { n: spending.length - 4, cats: spending.length - 4 === 1 ? t("spending.category") : t("spending.categories") })}</button>}
+                </section>
+              </div>
             </div>
 
-            <div className="home-right">
-              {guest
-                ? <section className="upload-card"><span className="upload-cam">📷</span><b>{t("uploadCard.title")}</b><span>{t("uploadCard.guestSub")}</span></section>
-                : <button className="upload-card" data-tour="upload" onClick={() => setUploadOpen(true)}><span className="upload-cam">📷</span><b>{t("uploadCard.title")}</b><span>{t("uploadCard.sub")}</span><small>{t("uploadCard.small")}</small></button>}
-              <section className="panel rail-card" data-tour="warranty-reminders">
-                <div className="panel-heading"><div><div className="eyebrow">{t("panel.eyebrowWarranty")}</div><h2>{t("bell.reminders")}</h2></div><button className="text-button view-all" onClick={() => navigate("Reminders")}>{t("viewAll")}</button></div>
-                {warrantyBills.length === 0 ? <p className="rail-empty">{t("rail.warrantyEmpty")}</p>
-                  : warrantyBills.map(bill => { const left = daysLeft(bill.warranty_end); return (
-                    <button className="wrow" key={bill.id} onClick={() => setSelectedBill(bill)}>
-                      <BillLogo bill={bill} hideBadge />
-                      <span className="bill-main"><b>{bill.product || bill.seller || t("untitledBill")}</b><small>{bill.warranty_lifetime ? t("rail.lifetimeWarranty") : left !== null && left < 0 ? t("rail.expiredOn", { date: formatDate(bill.warranty_end) }) : t("rail.expiresOn", { date: formatDate(bill.warranty_end) })}</small></span>
-                      <span className={`days-pill ${bill.warranty_lifetime ? "green" : left !== null && left < 0 ? "pink" : left !== null && left <= 30 ? "amber" : "green"}`}>{bill.warranty_lifetime ? t("pill.lifetime") : left === null ? "—" : left < 0 ? t("status.expired") : t("chip.daysLeft", { n: left })}</span>
-                    </button>); })}
-              </section>
-              <section className="panel rail-card">
-                <div className="panel-heading"><div><div className="eyebrow">{t("spending.eyebrow")}</div><h2>{t("spending.title")}</h2></div><span className="rail-select">{t("spending.allTime")}</span></div>
-                {spending.length === 0 ? <p className="rail-empty">{t("spending.empty")}</p>
-                  : <div className="donut-wrap"><div className="donut" style={{ background: donutGradient }}><div className="donut-hole"><b>{money(counts.totalSpent || null)}</b><span>{t("spending.total")}</span></div></div>
-                    <div className="donut-legend">{spending.slice(0, 4).map(([cat, amt], i) => <div className="lrow" key={cat}><i style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} /><span className="lrow-name">{catLabel(cat)}</span><span className="lrow-pct">{counts.totalSpent ? Math.round((amt / counts.totalSpent) * 100) : 0}%</span><b>{money(amt)}</b></div>)}</div></div>}
-                {spending.length > 4 && <button className="see-more-btn" onClick={() => setSpendingOpen(true)}>{t("spending.seeMore", { n: spending.length - 4, cats: spending.length - 4 === 1 ? t("spending.category") : t("spending.categories") })}</button>}
-              </section>
-            </div>
+            {gmailStatus?.connected && !guest && !syncBannerOff && (
+              <div className="st-sync-banner">
+                <span className="st-banner-ico"><RefreshCw size={18} /></span>
+                <div className="st-banner-copy"><b>{t("home.syncBannerTitle")}</b><span>{t("home.syncBannerSub")}</span></div>
+                <div className="st-banner-actions"><button className="st-banner-dismiss" onClick={() => setSyncBannerOff(true)}>{t("dismiss")}</button><button className="st-browse" onClick={() => navigate("My Bills")}>{t("nav.bills")}</button></div>
+              </div>
+            )}
           </div>
         )}
 
@@ -2009,7 +2235,68 @@ function App() {
           </section>
         )}
 
-        {activeNav === "Reminders" && (
+        {activeNav === "Reminders" && reminders !== null && (
+          <div className="st-reminders">
+            <div className="st-rem-head">
+              <div>
+                <div className="st-rem-title-row"><h1>{t("bell.reminders")}</h1><span className="st-count-pill">{t("rem.activeCount", { n: reminders.length })}</span></div>
+                <p>{t("rem.sub")}</p>
+              </div>
+              {gmailStatus?.connected && <span className="st-sync-ind"><i />{t("rem.gmailActive")}</span>}
+            </div>
+            <section className="st-sync-card">
+              <span className="st-sync-ico"><RefreshCw size={19} /></span>
+              <div className="st-sync-copy"><b>{t("rem.syncTitle")}</b><span>{gmailStatus?.connected ? t("rem.syncSubConnected", { email: gmailStatus.email || auth?.email || "" }) : t("rem.syncSubDisconnected")}</span></div>
+              {gmailStatus?.connected && <button className="st-ghost-btn" onClick={loadReminders}><RefreshCw size={14} /> {t("rem.runCheck")}</button>}
+            </section>
+            <div className="st-rem-grid">
+              <section className="panel st-alerts">
+                <div className="st-alerts-head"><h3><Bell size={16} /> {t("rem.alertsTitle")}</h3><span className="st-urgency">{t("rem.sortedBy")}</span></div>
+                {sortedReminders.length === 0 ? <div className="empty-state"><div className="empty-icon"><Bell size={27} /></div><b>{t("reminders.emptyTitle")}</b><span>{t("reminders.emptySub")}</span></div>
+                : sortedReminders.map(r => {
+                  const bill = reminderBill(r);
+                  const left = (r.days_left === null || r.days_left === undefined) ? null : r.days_left;
+                  let timeline = null;
+                  if (bill && bill.purchase_date && bill.warranty_end && !bill.warranty_lifetime && left !== null) {
+                    const total = Math.round((new Date(`${bill.warranty_end}T00:00:00`) - new Date(`${bill.purchase_date}T00:00:00`)) / 86400000);
+                    if (total > 0) {
+                      const lapsed = Math.max(0, Math.min(total, total - left));
+                      timeline = { total, lapsed, pct: Math.round((lapsed / total) * 100), cls: left < 0 ? "expired" : left <= 30 ? "soon" : "active" };
+                    }
+                  }
+                  return (
+                    <div className="st-rem-card" key={r.id}>
+                      <div className="st-rem-top">
+                        {bill ? <BillLogo bill={bill} hideBadge /> : <span className="st-rem-avatar">{(r.product || "R").charAt(0).toUpperCase()}</span>}
+                        <span className="st-rem-main"><b>{r.product || t("untitledBill")}</b><small>{t("rem.expiresOn", { date: formatDate(r.warranty_end) })}{r.seller ? ` • ${r.seller}` : ""}</small></span>
+                        <span className="st-rem-pills"><span className={`days-pill ${left === null ? "green" : left < 0 ? "pink" : left <= 30 ? "amber" : "green"}`}>{left === null ? "—" : left < 0 ? t("status.expired") : t("chip.daysLeft", { n: left })}</span><small className="st-rem-threshold">{r.threshold_days > 0 ? t("reminder.dayWarning", { n: r.threshold_days }) : t("reminder.expiryDay")}</small></span>
+                      </div>
+                      {timeline && <div className="st-rem-timeline"><div className="st-rem-timeline-head"><small>{t("rem.timeline")}</small><small>{t("rem.daysLapsed", { a: timeline.lapsed, b: timeline.total })}</small></div><span className={`warranty-bar ${timeline.cls}`}><span style={{ width: `${timeline.pct}%` }} /></span></div>}
+                      <div className="st-rem-actions">
+                        <button className="st-dismiss" onClick={() => dismissReminder(r.id)}>{t("dismiss")}</button>
+                        {bill && <button className="st-view-btn" onClick={() => setSelectedBill(bill)}>{t("rem.viewInvoice")}</button>}
+                      </div>
+                    </div>);
+                })}
+              </section>
+              <aside className="st-rem-rail">
+                <section className="panel st-channels">
+                  <h3>{t("rem.channelsTitle")}</h3>
+                  <p className="st-channels-sub">{t("rem.channelsSub")}</p>
+                  <div className="st-channel"><span className="st-channel-ico"><Bell size={16} /></span><div className="st-channel-copy"><b>{t("rem.inapp")}</b><small>{t("rem.inappSub")}</small></div><button className={`toggle ${remindersEnabled ? "on" : ""}`} onClick={() => { setRemindersEnabled(v => !v); setNotice(remindersEnabled ? t("settings.remindersPaused") : t("settings.remindersEnabled")); }} aria-label={t("settings.toggleReminders")}><span /></button></div>
+                  <div className="st-channel"><span className="st-channel-ico"><Mail size={16} /></span><div className="st-channel-copy"><b>{t("rem.emailAlerts")}</b><small>{t("rem.emailSub")}</small></div><span className="st-soon-pill">{t("rem.comingSoon")}</span></div>
+                  <div className="st-cadence"><b>{t("rem.cadenceTitle")}</b><div className="st-cadence-chips"><span><b>T-30</b><small>{t("rem.cadence30")}</small></span><span><b>T-7</b><small>{t("rem.cadence7")}</small></span><span><b>T-1</b><small>{t("rem.cadence1")}</small></span></div></div>
+                </section>
+                <section className="panel st-help-card">
+                  <h3><ShieldCheck size={16} /> {t("rem.helpTitle")}</h3>
+                  <p>{t("rem.helpCopy")}</p>
+                </section>
+              </aside>
+            </div>
+          </div>
+        )}
+
+        {activeNav === "Reminders" && reminders === null && (
           <section className="panel bills-panel">
             <div className="panel-heading">
               <div><div className="eyebrow">{t("panel.eyebrowManage")}</div><h2>{t("panel.upcomingReminders")}</h2><p>{t("panel.remindersSub")}</p></div>
@@ -2056,7 +2343,96 @@ function App() {
           </section>
         )}
 
-        {(activeNav === "My Bills" || activeNav === "Warranty Tracker") && (
+        {activeNav === "My Bills" && (
+          <div className="st-ledger">
+            <div className="st-ledger-head">
+              <div>
+                <div className="st-ledger-title-row"><h1 className="st-ledger-title">{t("ledger.title")}</h1><span className="st-auto-pill"><i />{t("ledger.autoSynced")}</span></div>
+                <p>{t("ledger.sub")}</p>
+              </div>
+              <div className="st-ledger-tools">
+                <div className="st-ledger-search"><Search size={16} /><input value={ledgerQuery} onChange={e => setLedgerQuery(e.target.value)} placeholder={t("ledger.searchPlaceholder")} />{ledgerQuery && <button aria-label={t("search.clear")} onClick={() => setLedgerQuery("")}><X size={15} /></button>}</div>
+                {!guest && <button className="primary-button st-upload-btn" onClick={() => setUploadOpen(true)}><Plus size={16} /> {t("ledger.uploadNew")}</button>}
+              </div>
+            </div>
+            {(gmailImporting || gmailResult) && (
+              <div className={`scan-banner ${gmailImporting ? "scanning" : "done"}`}>
+                <span className="gmail-logo-circle"><img src={GMAIL_LOGO} alt="Gmail" /></span>
+                {gmailImporting && <RefreshCw className="spin" size={17} />}
+                <span>{gmailResult || t("gmail.starting")}</span>
+              </div>
+            )}
+            {!guest && (
+              <div className="agent-card">
+                <div className="agent-head"><Sparkles size={17} /><b>{t("agent.title")}</b><span>{t("agent.sub")}</span></div>
+                <form className="agent-form" onSubmit={askAgent}>
+                  <input value={agentQ} onChange={e => { setAgentQ(e.target.value); if (agentAnswer || agentBills.length) { setAgentAnswer(""); setAgentBills([]); setAgentShowAll(false); } }} placeholder={t("agent.placeholder")} />
+                  <button className="primary-button" type="submit" disabled={agentBusy}>{agentBusy ? t("agent.thinking") : t("agent.ask")}</button>
+                </form>
+                {agentAnswer && <div className="agent-answer">{agentAnswer}</div>}
+                {agentBills.length > 0 && <div className="agent-bills">{(agentShowAll ? agentBills : agentBills.slice(0, 10)).map(b => <button key={b.id} className="agent-bill-chip" onClick={() => setSelectedBill(b)}>{b.product || b.seller || t("untitledBill")}{b.amount ? ` \u00b7 ${money(b.amount)}` : ""}{b.needs_review ? ` · ${t("review.chip")}` : ""}</button>)}</div>}
+                {agentBills.length > 10 && <button type="button" className="agent-more-btn" onClick={() => setAgentShowAll(v => !v)}>{agentShowAll ? t("agent.showLess") : t("agent.showAll", { n: agentBills.length })}</button>}
+              </div>
+            )}
+            <div className="st-summary-strip">
+              <span className="st-summary-ico"><Lock size={18} /></span>
+              <div className="st-summary-copy"><b>{money(counts.totalSpent || null)} <span className="st-summary-label">{t("ledger.totalProtected", { n: counts.all })}</span></b><small>{t("ledger.summarySub")}</small></div>
+              <button className="st-ghost-btn" onClick={exportCsv}><Download size={15} /> {t("ledger.exportCsv")}</button>
+            </div>
+            <div className="st-ledger-toolbar">
+              <div className="st-tabs">
+                {LEDGER_TABS.map(tab => (
+                  <button key={tab} className={ledgerTab === tab ? "active" : ""} onClick={() => setLedgerTab(tab)}>
+                    {tab !== "All" && <i className={`st-tab-dot ${tab === "Active" ? "green" : tab === "Expiring Soon" ? "amber" : "red"}`} />}
+                    {tab === "All" ? t("ledger.all") : statusLabel(tab)}
+                    <span className="st-tab-count">{tab === "All" ? counts.all : tab === "Active" ? counts.active : tab === "Expiring Soon" ? counts.soon : counts.expired}</span>
+                  </button>
+                ))}
+              </div>
+              <label className="st-sort">{t("ledger.sortBy")} <select value={ledgerSort} onChange={e => setLedgerSort(e.target.value)}>
+                <option value="date-new">{t("ledger.sort.dateNew")}</option>
+                <option value="date-old">{t("ledger.sort.dateOld")}</option>
+                <option value="amount-high">{t("ledger.sort.amountHigh")}</option>
+                <option value="amount-low">{t("ledger.sort.amountLow")}</option>
+              </select></label>
+            </div>
+            {loading && vaultBills.length === 0 ? <div className="empty-state"><RefreshCw className="spin" size={24} /><b>{t("loading.bills")}</b></div> :
+              ledgerBills.length === 0 ? <div className="empty-state"><div className="empty-icon"><FileText size={27} /></div><b>{guest ? t("hero.loginPill") : ledgerQuery ? t("empty.noMatchTitle") : ledgerTab !== "All" ? t("empty.filterTitle") : t("empty.noBillsTitle")}</b><span>{guest ? t("empty.vaultPersonal") : ledgerQuery ? t("empty.noMatchSub") : ledgerTab !== "All" ? t("empty.filterSub", { n: counts.all, s: lang === "hi" ? "" : counts.all === 1 ? "" : "s", filter: statusLabel(ledgerTab) }) : t("empty.noBillsSub")}</span>{guest ? <a className="primary-button" href={`${API}/api/auth/google`}><LogIn size={17} /> {t("loginWithGoogle")}</a> : (ledgerQuery || ledgerTab !== "All") ? <button className="primary-button" onClick={() => { setLedgerQuery(""); setLedgerTab("All"); }}>{t("showAllDocs")}</button> : <button className="primary-button" onClick={() => setUploadOpen(true)}><Plus size={17} /> {t("addBill")}</button>}</div> :
+              (<>
+                <div className="st-table-card">
+                  <table className="st-table">
+                    <thead><tr><th>{t("ledger.col.product")}</th><th>{t("ledger.col.category")}</th><th>{t("ledger.col.date")}</th><th>{t("ledger.col.amount")}</th><th>{t("ledger.col.status")}</th><th>{t("ledger.col.actions")}</th></tr></thead>
+                    <tbody>
+                      {ledgerBills.map(bill => { const info = companyInfo(bill); return (
+                        <tr key={bill.id} onClick={() => setSelectedBill(bill)}>
+                          <td><span className="st-prod"><BillLogo bill={bill} hideBadge /><span className="st-prod-copy"><b>{bill.product || bill.original_filename || t("untitledBill")}{bill.needs_review ? <span className="review-chip">{t("review.chip")}</span> : null}</b><small>{bill.seller || t("purchase")}{info.about ? ` · ${info.about}` : ""}{bill.invoice_no ? ` · ${bill.invoice_no}` : ""}</small></span></span></td>
+                          <td><span className="cat-chip" style={{ background: (CAT_COLORS[bill.category] || CAT_COLORS.Other)[0], color: (CAT_COLORS[bill.category] || CAT_COLORS.Other)[1] }}>{catLabel(bill.category || "Other")}</span></td>
+                          <td className="st-date">{formatDate(bill.purchase_date)}</td>
+                          <td className="st-amt">{money(bill.amount)}</td>
+                          <td><Status status={bill.warranty_status} /></td>
+                          <td><button className="st-view-btn" onClick={e => { e.stopPropagation(); setSelectedBill(bill); }}>{t("ledger.viewBill")}</button></td>
+                        </tr>); })}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="st-mobile-list">
+                  <div className="bill-list">
+                    {ledgerBills.map(bill => { const info = companyInfo(bill); return <button className="bill-row" key={bill.id} onClick={() => setSelectedBill(bill)}>
+                      <BillLogo bill={bill} />
+                      <span className="bill-main"><b>{bill.product || bill.original_filename || t("untitledBill")}{bill.needs_review ? <span className="review-chip">{t("review.chip")}</span> : null}</b><small>{bill.seller || (bill.category ? catLabel(bill.category) : t("purchase"))}{info.about ? ` · ${info.about}` : ""} · {formatDate(bill.purchase_date)}</small></span>
+                      <span className="bill-meta"><small>{t("bill.amount")}</small><b>{money(bill.amount)}</b></span>
+                      <span className="bill-meta warranty-info"><small>{t("bill.warrantyEnds")}</small><b>{bill.warranty_lifetime ? t("bill.neverLifetime") : formatDate(bill.warranty_end)}</b><WarrantyBar bill={bill} /></span>
+                      <Status status={bill.warranty_status} />
+                      <span className="row-arrow"><ChevronDown size={17} /></span>
+                    </button>; })}
+                  </div>
+                </div>
+                <div className="st-ledger-foot"><span className="st-ledger-note"><Lock size={12} /> {t("ledger.vaultNote")}</span><span>{t("ledger.showing", { a: 1, b: ledgerBills.length, n: counts.all })}</span></div>
+              </>)}
+          </div>
+        )}
+
+        {activeNav === "Warranty Tracker" && (
           <section className="panel bills-panel">
             <div className="panel-heading">
               <div><div className="eyebrow">{t("panel.eyebrowManage")}</div><h2>{activeNav === "My Bills" ? t("nav.bills") : t("panel.warrantyOverview")}</h2><p>{activeNav === "Warranty Tracker" ? t("panel.warrantySub") : t("panel.openBillSub")}</p></div>
