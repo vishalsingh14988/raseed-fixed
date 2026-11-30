@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import {
   Bell, Check, ChevronDown, ClipboardList, Download, FileText, Home, Lock, Search,
   ShieldCheck, Settings, Upload, Camera, X, Clock3, Trash2, ExternalLink,
-  Plus, RefreshCw, Pencil, Moon, Sun, Heart, FileCheck2, LogOut, UserRound, LogIn, Mail, Receipt, Wallet, Sparkles, Languages
+  Plus, RefreshCw, Pencil, Moon, Sun, Heart, FileCheck2, LogOut, UserRound, LogIn, Mail, Receipt, Wallet, Sparkles, Languages, BarChart3
 } from "lucide-react";
 import "./styles.css";
 
@@ -15,7 +15,7 @@ const NAV_FILTERS = {
 };
 const NAV = [
   [Home, "Home"], [FileText, "My Bills"], [ShieldCheck, "Warranty Tracker"],
-  [Bell, "Reminders"], [Settings, "Settings"]
+  [Bell, "Reminders"], [BarChart3, "Reports"], [Settings, "Settings"]
 ];
 // Guided-tour anchors for the sidebar entries (see GuidedTour below).
 const TOUR_NAV_TARGETS = {
@@ -45,6 +45,7 @@ const STRINGS = {
     "nav.bills": "My Bills",
     "nav.warranty": "Warranty Tracker",
     "nav.reminders": "Reminders",
+    "nav.reports": "Reports",
     "nav.settings": "Settings",
     "sidebar.noteTitle": "Never lose a bill again!",
     "sidebar.noteSub": "You shop, we remember.",
@@ -96,6 +97,7 @@ const STRINGS = {
     "sub.bills": "Find and manage all your purchase receipts.",
     "sub.warranty": "Know what is covered and what needs attention.",
     "sub.reminders": "Bills with warranties that need a little attention.",
+    "sub.reports": "Your personal spending and warranty overview.",
     "sub.settings": "Make Raseed work the way you like.",
     // Landing page
     "landing.features": "Features",
@@ -459,6 +461,29 @@ const STRINGS = {
     "rem.cadence1": "Final Call",
     "rem.helpTitle": "Need to Claim Warranty?",
     "rem.helpCopy": "Keep the original invoice and warranty card handy — most brands ask for the invoice number when you raise a claim. Open any alert here to view its invoice.",
+    "report.period.all": "All Time",
+    "report.period.thisYear": "This Year",
+    "report.period.lastYear": "Last Year",
+    "report.download": "Download Report",
+    "report.avgBill": "Average Bill Value",
+    "report.perBill": "per bill",
+    "report.underWarranty": "Under Active Warranty",
+    "report.monthlyTitle": "Monthly Spending",
+    "report.monthlySub": "What you spent, month by month",
+    "report.byCategory": "Spending by Category",
+    "report.topStores": "Top Stores",
+    "report.storeBills": "{n} bills",
+    "report.warrantyTitle": "Warranty Coverage",
+    "report.warrantySub": "How much of your spending is still protected",
+    "report.coveredValue": "Value covered",
+    "report.noWarranty": "No warranties in this period yet — add a bill with a warranty and it will appear here.",
+    "report.emptyTitle": "No bills in this period",
+    "report.emptySub": "Try another period, or upload a bill and your report builds itself.",
+    "report.unknownStore": "Unknown store",
+    "report.generatedOn": "Generated on {date}",
+    "report.col.month": "Month",
+    "report.col.store": "Store",
+    "report.col.bills": "Bills",
   },
   hi: {
     "brandCaption": "आपका निजी बिल वॉल्ट",
@@ -467,6 +492,7 @@ const STRINGS = {
     "nav.bills": "मेरे बिल",
     "nav.warranty": "वारंटी ट्रैकर",
     "nav.reminders": "रिमाइंडर",
+    "nav.reports": "रिपोर्ट",
     "nav.settings": "सेटिंग्स",
     "sidebar.noteTitle": "अब कोई बिल नहीं खोएगा!",
     "sidebar.noteSub": "आप खरीदारी करें, हम याद रखें।",
@@ -518,6 +544,7 @@ const STRINGS = {
     "sub.bills": "अपनी सभी खरीद रसीदें खोजें और संभालें।",
     "sub.warranty": "जानें क्या कवर है और किस पर ध्यान देना है।",
     "sub.reminders": "वे बिल जिनकी वारंटी पर थोड़ा ध्यान देना है।",
+    "sub.reports": "आपके निजी खर्च और वारंटी की झलक।",
     "sub.settings": "Raseed को अपने हिसाब से चलाएं।",
     "landing.features": "फ़ीचर्स",
     "landing.how": "यह कैसे काम करता है",
@@ -869,6 +896,29 @@ const STRINGS = {
     "rem.cadence1": "अंतिम कॉल",
     "rem.helpTitle": "वारंटी क्लेम करना है?",
     "rem.helpCopy": "मूल इनवॉइस और वारंटी कार्ड पास रखें — क्लेम करते समय ज़्यादातर ब्रांड इनवॉइस नंबर माँगते हैं। इनवॉइस देखने के लिए यहाँ कोई भी अलर्ट खोलें।",
+    "report.period.all": "सभी समय",
+    "report.period.thisYear": "इस साल",
+    "report.period.lastYear": "पिछले साल",
+    "report.download": "रिपोर्ट डाउनलोड करें",
+    "report.avgBill": "औसत बिल मूल्य",
+    "report.perBill": "प्रति बिल",
+    "report.underWarranty": "सक्रिय वारंटी के तहत",
+    "report.monthlyTitle": "मासिक खर्च",
+    "report.monthlySub": "महीने-दर-महीने आपका खर्च",
+    "report.byCategory": "श्रेणी अनुसार खर्च",
+    "report.topStores": "शीर्ष दुकानें",
+    "report.storeBills": "{n} बिल",
+    "report.warrantyTitle": "वारंटी कवरेज",
+    "report.warrantySub": "आपके खर्च का कितना हिस्सा अभी भी सुरक्षित है",
+    "report.coveredValue": "कवर किया मूल्य",
+    "report.noWarranty": "इस अवधि में अभी कोई वारंटी नहीं — वारंटी वाला बिल जोड़ें, वह यहाँ दिखेगा।",
+    "report.emptyTitle": "इस अवधि में कोई बिल नहीं",
+    "report.emptySub": "कोई और अवधि चुनें, या बिल अपलोड करें — आपकी रिपोर्ट अपने आप बनेगी।",
+    "report.unknownStore": "अज्ञात दुकान",
+    "report.generatedOn": "{date} को बनाया गया",
+    "report.col.month": "महीना",
+    "report.col.store": "दुकान",
+    "report.col.bills": "बिल",
   },
 };
 let CURRENT_LANG = "en";
@@ -894,7 +944,7 @@ function filterLabel(f) {
   return map[f] ? t(map[f]) : f;
 }
 function navLabel(label) {
-  const map = { "Home": "nav.home", "My Bills": "nav.bills", "Warranty Tracker": "nav.warranty", "Reminders": "nav.reminders", "Settings": "nav.settings" };
+  const map = { "Home": "nav.home", "My Bills": "nav.bills", "Warranty Tracker": "nav.warranty", "Reminders": "nav.reminders", "Reports": "nav.reports", "Settings": "nav.settings" };
   return map[label] ? t(map[label]) : label;
 }
 function purposeLabel(p) {
@@ -1503,6 +1553,7 @@ function App() {
   const [ledgerTab, setLedgerTab] = useState("All");
   const [ledgerQuery, setLedgerQuery] = useState("");
   const [ledgerSort, setLedgerSort] = useState("date-new");
+  const [reportPeriod, setReportPeriod] = useState("all");
   const [syncBannerOff, setSyncBannerOff] = useState(false);
   const [agentQ, setAgentQ] = useState("");
   const [agentAnswer, setAgentAnswer] = useState("");
@@ -2032,6 +2083,67 @@ function App() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
+  // Reports page: every figure is computed from the full vault
+  // (vaultBills — the same source as the Invoice Ledger), filtered
+  // by the selected period. The period matches on purchase_date's
+  // year, so bills without a purchase date only count in All Time.
+  const reportBills = useMemo(() => {
+    if (reportPeriod === "all") return vaultBills;
+    const yr = String(new Date().getFullYear() - (reportPeriod === "last" ? 1 : 0));
+    return vaultBills.filter(b => String(b.purchase_date || "").startsWith(yr));
+  }, [vaultBills, reportPeriod]);
+  const reportStats = useMemo(() => {
+    const total = reportBills.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+    const activeBills = reportBills.filter(b => b.warranty_status === "Active");
+    return {
+      total,
+      count: reportBills.length,
+      avg: reportBills.length ? total / reportBills.length : 0,
+      activeValue: activeBills.reduce((s, b) => s + (Number(b.amount) || 0), 0),
+      wActive: activeBills.length,
+      wSoon: reportBills.filter(b => b.warranty_status === "Expiring Soon").length,
+      wExpired: reportBills.filter(b => b.warranty_status === "Expired").length,
+      hasWarranty: reportBills.some(b => b.warranty_lifetime || b.warranty_end || (b.warranty_status && b.warranty_status !== "No Warranty")),
+    };
+  }, [reportBills]);
+  // Twelve monthly buckets: the trailing 12 months for All Time,
+  // the selected calendar year for This Year / Last Year — so the
+  // chart always agrees with the period filter above.
+  const reportMonthly = useMemo(() => {
+    const now = new Date();
+    const start = reportPeriod === "all"
+      ? new Date(now.getFullYear(), now.getMonth() - 11, 1)
+      : new Date(now.getFullYear() - (reportPeriod === "last" ? 1 : 0), 0, 1);
+    const buckets = [];
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth() + i, 1);
+      buckets.push({ key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, year: d.getFullYear(), month: d.getMonth(), total: 0 });
+    }
+    const byKey = Object.fromEntries(buckets.map(b => [b.key, b]));
+    reportBills.forEach(b => {
+      const bucket = byKey[String(b.purchase_date || "").slice(0, 7)];
+      if (bucket) bucket.total += Number(b.amount) || 0;
+    });
+    return buckets;
+  }, [reportBills, reportPeriod]);
+  const reportMonthlyMax = useMemo(() => Math.max(0, ...reportMonthly.map(m => m.total)), [reportMonthly]);
+  const reportCategories = useMemo(() => {
+    const byCat = {};
+    reportBills.forEach(b => { const c = b.category || "Other"; byCat[c] = (byCat[c] || 0) + (Number(b.amount) || 0); });
+    return Object.entries(byCat).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  }, [reportBills]);
+  const reportStores = useMemo(() => {
+    const byStore = {};
+    reportBills.forEach(b => {
+      const s = String(b.seller || "").trim();
+      const entry = byStore[s] || (byStore[s] = { name: s, count: 0, total: 0 });
+      entry.count += 1; entry.total += Number(b.amount) || 0;
+    });
+    return Object.values(byStore).sort((a, b) => b.total - a.total).slice(0, 8);
+  }, [reportBills]);
+  const reportPeriodLabel = reportPeriod === "all" ? t("report.period.all") : reportPeriod === "year" ? t("report.period.thisYear") : t("report.period.lastYear");
+  const reportMonthName = (m, long) => new Date(m.year, m.month, 1).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-IN", long ? { month: "short", year: "numeric" } : { month: "short" });
+
   // Reminders (Stitch): persisted alerts sorted by urgency (fewest
   // days left first), each matched back to its bill for the timeline
   // and the View Invoice action.
@@ -2053,7 +2165,8 @@ function App() {
   const pageSubtitle = activeNav === "Home" ? t("sub.home") :
     activeNav === "My Bills" ? t("sub.bills") :
     activeNav === "Warranty Tracker" ? t("sub.warranty") :
-    activeNav === "Reminders" ? t("sub.reminders") : t("sub.settings");
+    activeNav === "Reminders" ? t("sub.reminders") :
+    activeNav === "Reports" ? t("sub.reports") : t("sub.settings");
 
   // Login-first: until the sign-in check answers, show only the
   // branded splash; a signed-out visitor gets the public landing
@@ -2429,6 +2542,122 @@ function App() {
                 </div>
                 <div className="st-ledger-foot"><span className="st-ledger-note"><Lock size={12} /> {t("ledger.vaultNote")}</span><span>{t("ledger.showing", { a: 1, b: ledgerBills.length, n: counts.all })}</span></div>
               </>)}
+          </div>
+        )}
+
+        {activeNav === "Reports" && (
+          <div className="rp-wrap">
+            <div className="rp-toolbar">
+              <div className="rp-segments" role="tablist" aria-label={t("nav.reports")}>
+                {[["all", "report.period.all"], ["year", "report.period.thisYear"], ["last", "report.period.lastYear"]].map(([value, key]) => (
+                  <button key={value} role="tab" aria-selected={reportPeriod === value} className={reportPeriod === value ? "on" : ""} onClick={() => setReportPeriod(value)}>{t(key)}</button>
+                ))}
+              </div>
+              <button className="rp-download" onClick={() => window.print()}><Download size={16} /> {t("report.download")}</button>
+            </div>
+
+            {reportBills.length === 0 ? (
+              <section className="panel">
+                <div className="empty-state"><div className="empty-icon"><BarChart3 size={27} /></div><b>{t("report.emptyTitle")}</b><span>{t("report.emptySub")}</span>{guest ? <a className="primary-button" href={`${API}/api/auth/google`}><LogIn size={17} /> {t("loginWithGoogle")}</a> : <button className="primary-button" onClick={() => setUploadOpen(true)}><Plus size={17} /> {t("addBill")}</button>}</div>
+              </section>
+            ) : (<>
+              <section className="summary-grid rp-stats" aria-label={t("nav.reports")}>
+                <div className="summary-card st-stat"><div className="st-stat-top"><small>{t("stat.totalSpent")}</small><span className="stat-tile" style={{ background: "#ffe4e6", color: "#e11d48" }}><Wallet size={17} /></span></div><div className="st-stat-bottom"><b>{money(reportStats.total || null)}</b><span className="st-stat-cap">{t("stat.acrossBills", { n: reportStats.count })}</span></div></div>
+                <div className="summary-card st-stat"><div className="st-stat-top"><small>{t("stat.totalBills")}</small><span className="stat-tile" style={{ background: "#ede9fe", color: "#7c3aed" }}><FileText size={17} /></span></div><div className="st-stat-bottom"><b>{reportStats.count}</b><span className="st-stat-cap">{reportPeriodLabel}</span></div></div>
+                <div className="summary-card st-stat"><div className="st-stat-top"><small>{t("report.avgBill")}</small><span className="stat-tile" style={{ background: "#ffedd5", color: "#d97706" }}><Receipt size={17} /></span></div><div className="st-stat-bottom"><b>{money(reportStats.count ? Math.round(reportStats.avg) : null)}</b><span className="st-stat-cap">{t("report.perBill")}</span></div></div>
+                <div className="summary-card st-stat"><div className="st-stat-top"><small>{t("report.underWarranty")}</small><span className="stat-tile" style={{ background: "#ede9fe", color: "#7c3aed" }}><ShieldCheck size={17} /></span></div><div className="st-stat-bottom"><b>{money(reportStats.activeValue || null)}</b><span className="st-stat-cap">{t("report.storeBills", { n: reportStats.wActive })}</span></div></div>
+              </section>
+
+              <section className="panel rp-panel">
+                <div className="st-panel-head"><div><h3>{t("report.monthlyTitle")}</h3><p>{t("report.monthlySub")}</p></div><BarChart3 size={17} className="st-panel-head-ico" /></div>
+                <div className="rp-bars">
+                  {reportMonthly.map(m => (
+                    <div className="rp-bar-col" key={m.key} title={`${reportMonthName(m, true)}: ${money(m.total)}`}>
+                      <span className="rp-bar-val">{m.total > 0 ? money(m.total) : ""}</span>
+                      <div className="rp-bar-track"><div className={`rp-bar ${reportMonthlyMax > 0 && m.total === reportMonthlyMax ? "max" : ""}`} style={{ height: `${reportMonthlyMax > 0 && m.total > 0 ? Math.max(4, Math.round((m.total / reportMonthlyMax) * 100)) : 0}%` }} /></div>
+                      <span className="rp-bar-label">{reportMonthName(m)}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <div className="rp-two-col">
+                <section className="panel rp-panel">
+                  <div className="st-panel-head"><div><h3>{t("report.byCategory")}</h3><p>{reportPeriodLabel}</p></div></div>
+                  <div className="rp-cat-list">
+                    {reportCategories.map(([cat, amt]) => { const pct = reportStats.total ? Math.round((amt / reportStats.total) * 100) : 0; return (
+                      <div className="rp-cat-row" key={cat}>
+                        <span className="rp-cat-name">{catLabel(cat)}</span>
+                        <div className="rp-cat-track"><div className="rp-cat-fill" style={{ width: `${pct}%`, background: (CAT_COLORS[cat] || CAT_COLORS.Other)[1] }} /></div>
+                        <span className="rp-cat-pct">{pct}%</span>
+                        <b>{money(amt)}</b>
+                      </div>); })}
+                  </div>
+                </section>
+
+                <section className="panel rp-panel">
+                  <div className="st-panel-head"><div><h3>{t("report.topStores")}</h3><p>{reportPeriodLabel}</p></div></div>
+                  <div className="rp-store-list">
+                    {reportStores.map((s, i) => (
+                      <div className="rp-store-row" key={s.name || "unknown"}>
+                        <span className="rp-store-rank">{i + 1}</span>
+                        <span className="rp-store-name">{s.name || t("report.unknownStore")}</span>
+                        <span className="rp-store-count">{t("report.storeBills", { n: s.count })}</span>
+                        <b>{money(s.total)}</b>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+
+              <section className="panel rp-panel">
+                <div className="st-panel-head"><div><h3>{t("report.warrantyTitle")}</h3><p>{t("report.warrantySub")}</p></div><ShieldCheck size={17} className="st-panel-head-ico" /></div>
+                <div className="rp-wstats">
+                  <div className="rp-wstat"><Status status="Active" /><b>{reportStats.wActive}</b></div>
+                  <div className="rp-wstat"><Status status="Expiring Soon" /><b>{reportStats.wSoon}</b></div>
+                  <div className="rp-wstat"><Status status="Expired" /><b>{reportStats.wExpired}</b></div>
+                  <div className="rp-wstat covered"><small>{t("report.coveredValue")}</small><b>{money(reportStats.activeValue || null)}</b></div>
+                </div>
+                {!reportStats.hasWarranty && <p className="rail-empty">{t("report.noWarranty")}</p>}
+              </section>
+            </>)}
+
+            <div className="print-report" aria-hidden="true">
+              <h1>रसीद · {t("nav.reports")}</h1>
+              <p className="print-meta">{reportPeriodLabel} · {t("report.generatedOn", { date: formatDate(new Date().toISOString().slice(0, 10)) })}</p>
+              <table>
+                <tbody>
+                  <tr><th>{t("stat.totalSpent")}</th><td className="num">{money(reportStats.total || null)}</td></tr>
+                  <tr><th>{t("stat.totalBills")}</th><td className="num">{reportStats.count}</td></tr>
+                  <tr><th>{t("report.avgBill")}</th><td className="num">{money(reportStats.count ? Math.round(reportStats.avg) : null)}</td></tr>
+                  <tr><th>{t("report.underWarranty")}</th><td className="num">{money(reportStats.activeValue || null)}</td></tr>
+                </tbody>
+              </table>
+              <h2>{t("report.monthlyTitle")}</h2>
+              <table>
+                <thead><tr><th>{t("report.col.month")}</th><th className="num">{t("ledger.col.amount")}</th></tr></thead>
+                <tbody>{reportMonthly.map(m => <tr key={m.key}><td>{reportMonthName(m, true)}</td><td className="num">{money(m.total)}</td></tr>)}</tbody>
+              </table>
+              <h2>{t("report.byCategory")}</h2>
+              <table>
+                <thead><tr><th>{t("ledger.col.category")}</th><th className="num">{t("ledger.col.amount")}</th><th className="num">%</th></tr></thead>
+                <tbody>{reportCategories.map(([cat, amt]) => <tr key={cat}><td>{catLabel(cat)}</td><td className="num">{money(amt)}</td><td className="num">{reportStats.total ? Math.round((amt / reportStats.total) * 100) : 0}%</td></tr>)}</tbody>
+              </table>
+              <h2>{t("report.topStores")}</h2>
+              <table>
+                <thead><tr><th>{t("report.col.store")}</th><th className="num">{t("report.col.bills")}</th><th className="num">{t("ledger.col.amount")}</th></tr></thead>
+                <tbody>{reportStores.map(s => <tr key={s.name || "unknown"}><td>{s.name || t("report.unknownStore")}</td><td className="num">{s.count}</td><td className="num">{money(s.total)}</td></tr>)}</tbody>
+              </table>
+              <h2>{t("report.warrantyTitle")}</h2>
+              <table>
+                <tbody>
+                  <tr><th>{t("status.active")}</th><td className="num">{reportStats.wActive}</td></tr>
+                  <tr><th>{t("status.soon")}</th><td className="num">{reportStats.wSoon}</td></tr>
+                  <tr><th>{t("status.expired")}</th><td className="num">{reportStats.wExpired}</td></tr>
+                  <tr><th>{t("report.coveredValue")}</th><td className="num">{money(reportStats.activeValue || null)}</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 

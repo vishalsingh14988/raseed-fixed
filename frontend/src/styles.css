@@ -1971,3 +1971,96 @@ button.upload-card:hover{border-color:#7c3aed;background:#faf8ff}
   .st-sync-banner{flex-wrap:wrap}
   .st-sync-card{flex-wrap:wrap}
 }
+
+/* ============================================================
+   REPORTS PAGE (personal spending & warranty report)
+   Aggregates only — individual bills stay in My Bills. The
+   .print-report block is screen-hidden and becomes the whole
+   document under @media print (the Download Report button
+   simply calls window.print(); the browser's print-to-PDF is
+   the export mechanism — no PDF library).
+   ============================================================ */
+.rp-wrap{display:flex;flex-direction:column;gap:18px}
+.rp-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.rp-segments{display:inline-flex;background:#fff;border:1px solid #e7e3f4;border-radius:99px;padding:4px;gap:2px;box-shadow:0 2px 10px rgba(80,60,160,.05)}
+.rp-segments button{border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:700;color:#6f6a94;padding:7px 14px;border-radius:99px;cursor:pointer}
+.rp-segments button.on{background:#7c3aed;color:#fff}
+.rp-download{display:inline-flex;align-items:center;gap:7px;background:#7c3aed;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 8px 20px -6px rgba(124,58,237,.45)}
+.rp-download:hover{background:#6d28d9}
+.rp-stats{margin:0}
+.rp-panel{margin:0}
+.rp-bars{display:flex;align-items:stretch;gap:6px;margin-top:14px;overflow-x:auto;padding-bottom:2px}
+.rp-bar-col{flex:1 1 0;min-width:54px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.rp-bar-val{font-size:9.5px;font-weight:700;color:#55517a;white-space:nowrap;min-height:12px}
+.rp-bar-track{width:100%;max-width:44px;height:110px;display:flex;align-items:flex-end}
+.rp-bar{width:100%;border-radius:6px 6px 3px 3px;background:#c4b5fd;transition:height .3s ease}
+.rp-bar.max{background:#7c3aed}
+.rp-bar-label{font-size:10.5px;color:#6f6a94;font-weight:600;white-space:nowrap}
+.rp-two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.rp-cat-list{display:flex;flex-direction:column;gap:11px;margin-top:14px}
+.rp-cat-row{display:grid;grid-template-columns:110px 1fr 36px auto;align-items:center;gap:10px;font-size:12.5px}
+.rp-cat-name{color:#211d3f;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-cat-track{height:8px;border-radius:99px;background:#f1eefc;overflow:hidden}
+.rp-cat-fill{height:100%;border-radius:99px}
+.rp-cat-pct{color:#6f6a94;font-size:11.5px;text-align:right}
+.rp-cat-row b{font-size:12.5px}
+.rp-store-list{display:flex;flex-direction:column;margin-top:8px}
+.rp-store-row{display:grid;grid-template-columns:24px 1fr auto auto;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f1eefc;font-size:12.5px}
+.rp-store-row:last-child{border-bottom:0}
+.rp-store-rank{width:20px;height:20px;border-radius:7px;background:#ede9fe;color:#6d28d9;font-size:10.5px;font-weight:800;display:grid;place-items:center}
+.rp-store-name{font-weight:600;color:#211d3f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-store-count{color:#6f6a94;font-size:11.5px}
+.rp-wstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.rp-wstat{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #e7e3f4;border-radius:12px;padding:12px 14px}
+.rp-wstat b{font-size:19px}
+.rp-wstat.covered{flex-direction:column;align-items:flex-end;justify-content:center;gap:2px}
+.rp-wstat.covered small{font-size:10px;font-weight:700;letter-spacing:.06em;color:#6f6a94;text-transform:uppercase}
+.rp-wstat.covered b{color:#6d28d9}
+
+/* ---------- REPORTS: DARK MODE ---------- */
+.app-shell.dark .rp-segments{background:#1e1830;border-color:#2e2752}
+.app-shell.dark .rp-segments button{color:#a79fd0}
+.app-shell.dark .rp-segments button.on{background:#7c3aed;color:#fff}
+.app-shell.dark .rp-bar-val{color:#cbc2ee}
+.app-shell.dark .rp-bar-track{background:transparent}
+.app-shell.dark .rp-bar{background:#4c3482}
+.app-shell.dark .rp-bar.max{background:#8b5cf6}
+.app-shell.dark .rp-bar-label{color:#a79fd0}
+.app-shell.dark .rp-cat-name{color:#f1eefc}
+.app-shell.dark .rp-cat-track{background:#241c3d}
+.app-shell.dark .rp-cat-pct{color:#a79fd0}
+.app-shell.dark .rp-store-row{border-color:#2e2752}
+.app-shell.dark .rp-store-name{color:#f1eefc}
+.app-shell.dark .rp-store-count{color:#a79fd0}
+.app-shell.dark .rp-store-rank{background:#2a2150;color:#a78bfa}
+.app-shell.dark .rp-wstat{border-color:#2e2752}
+.app-shell.dark .rp-wstat.covered small{color:#a79fd0}
+.app-shell.dark .rp-wstat.covered b{color:#a78bfa}
+
+/* ---------- REPORTS: RESPONSIVE ---------- */
+@media(max-width:1000px){
+  .rp-two-col{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .rp-stats{grid-template-columns:repeat(2,1fr)}
+  .rp-wstats{grid-template-columns:repeat(2,1fr)}
+  .rp-cat-row{grid-template-columns:84px 1fr 32px auto}
+  .rp-toolbar{align-items:stretch}
+  .rp-download{justify-content:center}
+}
+
+/* ---------- PRINT REPORT (Download Report → print-to-PDF) ---------- */
+.print-report{display:none}
+@media print{
+  @page{margin:14mm}
+  body *{visibility:hidden}
+  .print-report,.print-report *{visibility:visible}
+  .print-report{display:block;position:absolute;top:0;left:0;width:100%;background:#fff;color:#111;font-family:Georgia,'Times New Roman',serif}
+  .print-report h1{font-size:21px;margin:0 0 4px;color:#111}
+  .print-report h2{font-size:14px;margin:18px 0 4px;color:#111}
+  .print-meta{font-size:12px;color:#555;margin:0 0 14px}
+  .print-report table{width:100%;border-collapse:collapse;margin:4px 0 10px}
+  .print-report th,.print-report td{border:1px solid #bbb;padding:6px 9px;font-size:12px;text-align:left;color:#111;background:#fff}
+  .print-report thead th{background:#f3f0fa}
+  .print-report .num{text-align:right;font-variant-numeric:tabular-nums}
+}
