@@ -1829,9 +1829,8 @@ function App() {
     return pool.filter(b => [b.product, b.seller, b.category, b.original_filename, b.invoice_no, b.order_no]
       .map(v => String(v || "").toLowerCase()).join(" ").includes(needle)).slice(0, 6);
   }, [summaryBills, bills, query]);
-  // Home (pastel template): exactly the 5 most recent bills in the left
-  // column; warranty reminders and spending live in the right rail.
-  const recentBills = useMemo(() => (summaryBills.length ? summaryBills : bills).slice(0, 5), [summaryBills, bills]);
+  // Home (pastel template): warranty reminders and spending live in
+  // the right rail; bills themselves live only in My Bills.
   const warrantyBills = useMemo(() => (summaryBills.length ? summaryBills : bills)
     .filter(b => b.warranty_lifetime || b.warranty_end)
     .sort((a, b) => {
@@ -1965,22 +1964,6 @@ function App() {
                 <div className="summary-card"><span className="stat-tile" style={{ background: "#ffe4e6" }}>👛</span><div><small>{t("stat.totalSpent")}</small><b>{money(counts.totalSpent || null)}</b><span>{t("stat.acrossBills", { n: counts.all })}</span></div></div>
                 <div className="summary-card"><span className="stat-tile" style={{ background: "#d1fae5" }}>🛡️</span><div><small>{t("stat.activeWarranties")}</small><b>{counts.active}</b><span>{t("stat.currentlyCovered")}</span></div></div>
                 <div className="summary-card"><span className="stat-tile" style={{ background: "#ffedd5" }}>⌛</span><div><small>{t("stat.expiringSoon")}</small><b>{counts.soon}</b><span>{t("stat.inNext30")}</span></div></div>
-              </section>
-
-              <section className="panel home-bills">
-                <div className="panel-heading"><div><div className="eyebrow">{t("panel.eyebrowCollection")}</div><h2>{t("recentBills")}</h2></div><button className="text-button view-all" onClick={() => navigate("My Bills")}>{t("viewAll")}</button></div>
-                {guest ? <div className="empty-state"><div className="empty-icon"><FileText size={27} /></div><b>{t("hero.loginPill")}</b><span>{t("empty.vaultPersonal")}</span><a className="primary-button" href={`${API}/api/auth/google`}><LogIn size={17} /> {t("loginWithGoogle")}</a></div>
-                  : recentBills.length === 0 ? <div className="empty-state"><div className="empty-icon"><FileText size={27} /></div><b>{t("empty.noBillsTitle")}</b><span>{t("empty.noBillsSub")}</span><button className="primary-button" onClick={() => setUploadOpen(true)}><Plus size={17} /> {t("addBill")}</button></div>
-                  : <div className="bill-list">{recentBills.map(bill => { const info = companyInfo(bill); const cc = CAT_COLORS[bill.category] || CAT_COLORS.Other; return (
-                      <button className="bill-row home-row" key={bill.id} onClick={() => setSelectedBill(bill)}>
-                        <BillLogo bill={bill} />
-                        <span className="bill-main"><b>{bill.seller || bill.product || t("untitledBill")}</b><small>{bill.product || (bill.category ? catLabel(bill.category) : t("purchase"))}{info.about ? ` · ${info.about}` : ""}</small></span>
-                        <span className="bill-date">{formatDate(bill.purchase_date)}</span>
-                        <span className="bill-amt">{money(bill.amount)}</span>
-                        <span className="cat-chip" style={{ background: cc[0], color: cc[1] }}>{catLabel(bill.category || "Other")}</span>
-                        <span className="row-arrow"><ChevronDown size={17} /></span>
-                      </button>); })}
-                    </div>}
               </section>
             </div>
 
