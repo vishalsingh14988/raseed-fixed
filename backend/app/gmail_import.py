@@ -20,10 +20,13 @@ a request arrives, main is fully loaded.
 """
 
 import os
-from datetime import datetime
+import threading
+from datetime import datetime, timedelta
 
 import httpx
+import httplib2
 from fastapi import APIRouter, HTTPException, Request
+from google_auth_httplib2 import AuthorizedHttp
 from googleapiclient.discovery import build
 
 router = APIRouter()
@@ -56,7 +59,10 @@ def gmail_disconnect(request: Request):
         try:
             service = build(
                 "gmail", "v1",
-                credentials=get_gmail_credentials(email),
+                http=AuthorizedHttp(
+                    get_gmail_credentials(email),
+                    http=httplib2.Http(timeout=30),
+                ),
                 cache_discovery=False,
             )
             service.users().stop(userId="me").execute()
@@ -84,6 +90,58 @@ def gmail_disconnect(request: Request):
     return {"connected": False, "email": email, "disconnected": True}
 
 
+# A scan still marked "running" after this long is assumed wedged
+# (before this fix, one hung HTTP call could block a scan forever,
+# and the stuck flag then made every later auto-scan skip that
+# owner) and is re-queued instead of skipped forever.
+STALE_RUNNING_AFTER = timedelta(minutes=30)
+
+
+def _scan_is_stale(snapshot):
+    try:
+        started_at = datetime.fromisoformat(snapshot.get("started_at") or "")
+    except ValueError:
+        return True
+    return datetime.utcnow() - started_at > STALE_RUNNING_AFTER
+
+
+def _auto_scan_runner(emails):
+    """Background thread: scan the queued owners one at a time.
+
+    The endpoint already marked each owner "running" before
+    queueing; _gmail_scan_worker records done/error and always
+    clears that state, and one owner's failure never stops the
+    rest of the queue.
+    """
+    from .main import _gmail_job_update, _gmail_scan_worker
+
+    for email in emails:
+        print(
+            f"GMAIL AUTO-SCAN queued scan starting owner={email}",
+            flush=True,
+        )
+        try:
+            _gmail_scan_worker(email)
+        except Exception as exc:
+            # The worker records its own errors; this is only a
+            # last-resort guard so the queue keeps moving and the
+            # owner is not left marked "running".
+            print(
+                f"GMAIL AUTO-SCAN owner={email} runner error: "
+                f"{type(exc).__name__}: {str(exc)[:160]}",
+                flush=True,
+            )
+            _gmail_job_update(
+                email,
+                state="error",
+                detail=f"Gmail scan failed: {str(exc)[:200]}",
+                status_code=500,
+                finished_at=datetime.utcnow().isoformat(
+                    timespec="seconds"),
+            )
+    print("GMAIL AUTO-SCAN queue drained", flush=True)
+
+
 @router.post("/api/gmail/auto-scan")
 def gmail_auto_scan(request: Request):
     """Scan EVERY connected owner's Gmail — the automatic-import
@@ -100,14 +158,25 @@ def gmail_auto_scan(request: Request):
     the same body the manual Sync button starts), with its usual
     search window, evidence rules and per-scan caps, and the
     (owner_email, source_key) unique index keeps repeat runs from
-    ever creating duplicates. Owners are scanned one at a time; a
-    failure for one owner (e.g. an expired connection) is recorded
-    in that owner's entry and never stops the others. Owners with
-    a scan already running (e.g. a manual Sync in progress) are
-    reported as "already_running" and left alone. Progress is
-    recorded in the same job store as manual scans, so a user who
-    has the app open sees the auto-scan's progress and results in
-    the usual Gmail card.
+    ever creating duplicates.
+
+    The scans run in a background thread and this endpoint
+    returns within seconds with who was queued. It used to run
+    every owner's full scan synchronously inside the HTTP
+    request; on a real inbox that held the request open for many
+    minutes until the scheduler/proxy gave up, so the run was
+    recorded as failed and (worse) the order-email searches at
+    the end of the plan were never reached. Owners are scanned
+    one at a time in the background; a failure for one owner
+    (e.g. an expired connection) is recorded in the job store
+    and the logs and never stops the others. Owners with a scan
+    already running (e.g. a manual Sync in progress) are
+    reported as "already_running" and left alone - unless that
+    scan has been "running" implausibly long, in which case it
+    is treated as wedged and re-queued. Progress is recorded in
+    the same job store as manual scans, so a user who has the
+    app open sees the auto-scan's progress and results in the
+    usual Gmail card.
 
     Protection deliberately REUSES the reminders cron secret: if
     REMINDERS_CRON_SECRET is set, the caller must send it in the
@@ -121,7 +190,6 @@ def gmail_auto_scan(request: Request):
     from .main import (
         _gmail_job_snapshot,
         _gmail_job_update,
-        _gmail_scan_worker,
         db,
         read_login_token,
     )
@@ -152,17 +220,13 @@ def gmail_auto_scan(request: Request):
         ).fetchall()
     owners = [row["email"] for row in rows]
 
+    queued = []
+    skipped_running = []
     results = []
-    totals = {
-        "owners": len(owners),
-        "scanned": 0,
-        "imported": 0,
-        "skipped": 0,
-        "failed": 0,
-    }
     for email in owners:
         snapshot = _gmail_job_snapshot(email)
-        if snapshot["state"] == "running":
+        if snapshot["state"] == "running" and not _scan_is_stale(snapshot):
+            skipped_running.append(email)
             results.append({
                 "email": email,
                 "status": "already_running",
@@ -172,10 +236,18 @@ def gmail_auto_scan(request: Request):
                 "errors": snapshot["errors"],
             })
             continue
-        # Same job-store bookkeeping the manual Sync endpoint does,
-        # then the worker runs the scan synchronously in this
-        # request and records the outcome (it catches its own
-        # errors, so one owner can never break the loop).
+        if snapshot["state"] == "running":
+            print(
+                f"GMAIL AUTO-SCAN owner={email} scan wedged in "
+                f"'running' since {snapshot['started_at']}; "
+                "re-queueing",
+                flush=True,
+            )
+        # Same job-store bookkeeping the manual Sync endpoint
+        # does, marked BEFORE queueing so a second trigger (or a
+        # manual Sync) sees the owner as busy and cannot start a
+        # duplicate scan. The background runner does the work;
+        # this request returns at once.
         _gmail_job_update(
             email,
             state="running", checked=0, imported=0, skipped=0,
@@ -184,22 +256,54 @@ def gmail_auto_scan(request: Request):
             started_at=datetime.utcnow().isoformat(timespec="seconds"),
             finished_at="",
         )
-        _gmail_scan_worker(email)
-        snap = _gmail_job_snapshot(email)
-        entry = {
+        queued.append(email)
+        results.append({
             "email": email,
-            "status": snap["state"],
-            "scanned": snap["checked"],
-            "imported": snap["imported"],
-            "skipped": snap["skipped"],
-            "errors": snap["errors"],
-        }
-        if snap["state"] == "error":
-            entry["detail"] = snap["detail"]
-            totals["failed"] += 1
-        totals["scanned"] += snap["checked"]
-        totals["imported"] += snap["imported"]
-        totals["skipped"] += snap["skipped"]
-        results.append(entry)
+            "status": "queued",
+            "scanned": 0,
+            "imported": 0,
+            "skipped": 0,
+            "errors": [],
+        })
 
-    return {**totals, "results": results}
+    if queued:
+        try:
+            threading.Thread(
+                target=_auto_scan_runner, args=(queued,), daemon=True,
+            ).start()
+        except Exception as exc:
+            # Never leave owners marked "running" with no scan
+            # actually behind the flag.
+            for email in queued:
+                _gmail_job_update(
+                    email,
+                    state="error",
+                    detail=f"Could not start Gmail scan: {str(exc)[:160]}",
+                    status_code=500,
+                    finished_at=datetime.utcnow().isoformat(
+                        timespec="seconds"),
+                )
+            raise HTTPException(
+                status_code=500,
+                detail="Could not start automatic Gmail scan.",
+            ) from exc
+
+    print(
+        f"GMAIL AUTO-SCAN trigger owners={len(owners)} "
+        f"queued={len(queued)} "
+        f"skipped_running={len(skipped_running)}",
+        flush=True,
+    )
+    return {
+        "owners": len(owners),
+        "queued": len(queued),
+        "skipped_running": len(skipped_running),
+        # Kept for response compatibility: the scan now runs in
+        # the background, so per-owner counts land in the job
+        # store (scan status) and the logs, not in this response.
+        "scanned": 0,
+        "imported": 0,
+        "skipped": len(skipped_running),
+        "failed": 0,
+        "results": results,
+    }
