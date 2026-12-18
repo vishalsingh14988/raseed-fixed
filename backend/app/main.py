@@ -58,6 +58,10 @@ from googleapiclient.discovery import build
 
 from googleapiclient.errors import HttpError
 
+import httplib2
+
+from google_auth_httplib2 import AuthorizedHttp
+
 from pydantic import BaseModel
 
 from PIL import Image, ImageOps, ImageEnhance, ImageFilter
@@ -611,6 +615,8 @@ def backup_vault():
             public_id=VAULT_BACKUP_PUBLIC_ID,
 
             overwrite=True,
+
+            timeout=60,
 
         )
 
@@ -3750,6 +3756,34 @@ GMAIL_MAX_MESSAGES_PER_SCAN = 400
 GMAIL_MAX_BODY_MESSAGES_PER_SCAN = 100
 GMAIL_MAX_SHOPPING_MESSAGES_PER_SCAN = 100
 
+# Hard bound on messages actually fetched/processed in one scan
+# run. The searches above may list up to 600 stubs; fetching every
+# one (full body + attachment download + OCR/AI + upload) is what
+# made scans run for many minutes and time out. The newest mail is
+# processed first, and the 15-minute auto-scan cadence plus
+# source_key dedupe drain the rest over later runs.
+GMAIL_MAX_PROCESSED_PER_SCAN = 100
+
+# Every Gmail API call - including the OAuth token refresh the
+# transport performs - must fail fast instead of hanging forever:
+# googleapiclient's default httplib2 transport has no timeout, so
+# one stuck connection used to wedge a scan (and, via the
+# "running" flag, every later auto-scan for that owner).
+GMAIL_HTTP_TIMEOUT_SECONDS = 30
+
+
+def _gmail_service(credentials):
+    """Gmail API client whose HTTP transport has an explicit
+    timeout, used for every Gmail call in the scan path."""
+    return build(
+        "gmail", "v1",
+        http=AuthorizedHttp(
+            credentials,
+            http=httplib2.Http(timeout=GMAIL_HTTP_TIMEOUT_SECONDS),
+        ),
+        cache_discovery=False,
+    )
+
 _gmail_jobs = {}
 _gmail_jobs_lock = threading.Lock()
 
@@ -3999,9 +4033,7 @@ def _perform_gmail_scan(email, report=None):
     )
 
     try:
-        service = build(
-            "gmail", "v1", credentials=credentials, cache_discovery=False,
-        )
+        service = _gmail_service(credentials)
 
         attachment_stubs, att_more = _list_gmail_messages(
             service, attachment_query, GMAIL_MAX_MESSAGES_PER_SCAN)
@@ -4012,12 +4044,29 @@ def _perform_gmail_scan(email, report=None):
             GMAIL_MAX_SHOPPING_MESSAGES_PER_SCAN)
         more_remaining = att_more or body_more or shop_more
 
-        # (message stub, allow_body_bill) — attachment mail first.
-        plan = [(stub, False) for stub in attachment_stubs]
-        plan += [(stub, True) for stub in body_stubs]
-        seen_ids = {stub["id"] for stub, _allow in plan}
-        plan += [(stub, True) for stub in shopping_stubs
-                 if stub["id"] not in seen_ids]
+        # (message stub, allow_body_bill), interleaved round-robin
+        # across the three searches. Each list is newest-first, so
+        # the newest mail of every kind is reached early in the
+        # run. (Previously all ~400 attachment messages came
+        # first, so a long scan timed out before ever reaching
+        # the order-email searches at the end of the plan - new
+        # shopping bills were starved run after run.)
+        plan = []
+        seen_ids = set()
+        queues = [
+            [(stub, False) for stub in attachment_stubs],
+            [(stub, True) for stub in body_stubs],
+            [(stub, True) for stub in shopping_stubs],
+        ]
+        while any(queues):
+            for queue in queues:
+                if not queue:
+                    continue
+                stub, allow_body = queue.pop(0)
+                if stub["id"] in seen_ids:
+                    continue
+                seen_ids.add(stub["id"])
+                plan.append((stub, allow_body))
 
         # Every Gmail source already in the vault, loaded once: repeat
         # scans then skip known bills without a database hit per file.
@@ -4028,10 +4077,26 @@ def _perform_gmail_scan(email, report=None):
                 (email,),
             ).fetchall()
         known_keys = {row["source_key"] for row in rows}
+        # Message ids that already produced a bill. For body/order
+        # mail that is conclusive (one bill per message), so those
+        # stubs are skipped below without fetching the full
+        # message - repeat scans used to re-download hundreds of
+        # already-imported emails before reaching anything new.
+        known_message_ids = {
+            key.split(":", 2)[1]
+            for key in known_keys
+            if key.count(":") >= 2
+        }
+        print(
+            f"GMAIL SCAN start owner={email} listed={len(plan)} "
+            f"known_bills={len(known_keys)}",
+            flush=True,
+        )
 
         imported = 0
         skipped = 0
         checked = 0
+        fetched = 0
         errors = []
         stop_scan = False
 
@@ -4051,9 +4116,23 @@ def _perform_gmail_scan(email, report=None):
         )
 
         for message_stub, allow_body in plan:
+            message_id = message_stub["id"]
+            if allow_body and message_id in known_message_ids:
+                # Already imported as a body/order bill; fetching
+                # it again would only burn the per-run budget.
+                checked += 1
+                skipped += 1
+                progress(checked, imported, skipped)
+                continue
+            if fetched >= GMAIL_MAX_PROCESSED_PER_SCAN:
+                # Bounded run: the rest drains over later scans
+                # (auto-scan runs every 15 minutes; dedupe makes
+                # repeats harmless).
+                more_remaining = True
+                break
+            fetched += 1
             checked += 1
             progress(checked, imported, skipped)
-            message_id = message_stub["id"]
             temp_path = None
             try:
                 message = service.users().messages().get(
@@ -4450,6 +4529,7 @@ def _perform_gmail_scan(email, report=None):
                             use_filename=True,
                             unique_filename=True,
                             overwrite=False,
+                            timeout=60,
                         )
 
                         _ga = _assess_review(fields.get("product") or subject[:100], fields.get("seller", ""), gmail_amount, gmail_purchase_date, extracted)
@@ -4531,6 +4611,13 @@ def _perform_gmail_scan(email, report=None):
         if imported:
             backup_vault()
 
+        print(
+            f"GMAIL SCAN done owner={email} checked={checked} "
+            f"fetched={fetched} imported={imported} "
+            f"skipped={skipped} more_remaining={more_remaining} "
+            f"errors={len(errors)}",
+            flush=True,
+        )
         return {
             "email": email,
             "messages_checked": checked,
@@ -4569,6 +4656,9 @@ def _perform_gmail_scan(email, report=None):
 def _gmail_scan_worker(email):
     """Background thread body: run the scan, record progress + result
     in the job store for /api/gmail/scan/status to serve."""
+    started = time.monotonic()
+    print(f"GMAIL SCAN worker start owner={email}", flush=True)
+
     def report(checked, imported, skipped):
         _gmail_job_update(
             email, checked=checked, imported=imported, skipped=skipped)
@@ -4586,6 +4676,14 @@ def _gmail_scan_worker(email):
             errors=result.get("errors", []),
             finished_at=datetime.utcnow().isoformat(timespec="seconds"),
         )
+        print(
+            f"GMAIL SCAN worker done owner={email} "
+            f"checked={result['messages_checked']} "
+            f"imported={result['imported']} "
+            f"skipped={result['skipped']} "
+            f"duration={time.monotonic() - started:.1f}s",
+            flush=True,
+        )
     except HTTPException as exc:
         _gmail_job_update(
             email,
@@ -4593,6 +4691,12 @@ def _gmail_scan_worker(email):
             detail=str(exc.detail),
             status_code=exc.status_code,
             finished_at=datetime.utcnow().isoformat(timespec="seconds"),
+        )
+        print(
+            f"GMAIL SCAN worker error owner={email} "
+            f"status={exc.status_code} detail={str(exc.detail)[:160]} "
+            f"duration={time.monotonic() - started:.1f}s",
+            flush=True,
         )
     except Exception as exc:
         _gmail_job_update(
@@ -4602,6 +4706,30 @@ def _gmail_scan_worker(email):
             status_code=500,
             finished_at=datetime.utcnow().isoformat(timespec="seconds"),
         )
+        print(
+            f"GMAIL SCAN worker error owner={email} "
+            f"error={type(exc).__name__}: {str(exc)[:160]} "
+            f"duration={time.monotonic() - started:.1f}s",
+            flush=True,
+        )
+    finally:
+        # A scan must never leave the owner wedged in "running":
+        # that state makes every later auto-scan skip the owner.
+        snap = _gmail_job_snapshot(email)
+        if snap["state"] == "running":
+            _gmail_job_update(
+                email,
+                state="error",
+                detail="Gmail scan ended unexpectedly.",
+                status_code=500,
+                finished_at=datetime.utcnow().isoformat(
+                    timespec="seconds"),
+            )
+            snap = _gmail_job_snapshot(email)
+        if snap["state"] == "error" and snap["imported"]:
+            # Bills imported before the failure still need the
+            # vault backup the successful path would have made.
+            backup_vault()
 
 
 @app.post("/api/gmail/scan")
@@ -6616,17 +6744,7 @@ def start_gmail_watch(request: Request):
 
     try:
 
-        service = build(
-
-            "gmail",
-
-            "v1",
-
-            credentials=credentials,
-
-            cache_discovery=False,
-
-        )
+        service = _gmail_service(credentials)
 
         result = service.users().watch(
 
